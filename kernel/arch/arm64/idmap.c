@@ -22,7 +22,7 @@
 #define IDMAP_BLOCK_SIZE	PAGE_SIZE
 #define IDMAP_TABLE_SHIFT	PMD_SHIFT
 #else
-#define IDMAP_BLOCK_SHIFT	SECTION_SHIFT
+#define IDMAP_BLOCK_SHIFT	SECTIONS_SHIFT
 #define IDMAP_BLOCK_SIZE	SECTION_SIZE
 #define IDMAP_TABLE_SHIFT	PUD_SHIFT
 #endif
@@ -115,7 +115,8 @@ phys_addr_t kexec_pa_symbol(void *ptr)
 		return 0;
 	}
 
-	pud = pud_offset(pgd , va);
+	pud = pud_offset((p4d_t *) pgd , va);
+
 	if (pud_none(*pud) || pud_bad(*pud)) {
 		return 0;
 	}
