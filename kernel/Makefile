@@ -12,10 +12,10 @@
 all: module
 
 module:
-	make -C $(KDIR) M=$(CURDIR) modules
+	make -C $(KDIR) $(if $(O),O=$(O)) M=$(CURDIR) modules
 
 clean:
-	make -C $(KDIR) M=$(CURDIR) clean
+	make -C $(KDIR) $(if $(O),O=$(O)) M=$(CURDIR) clean
 
 prepare:
-	make -C $(KDIR) modules_prepare
+	make -C $(KDIR) $(if $(O),O=$(O)) modules_prepare

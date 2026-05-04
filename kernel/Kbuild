@@ -9,7 +9,13 @@
 # (at your option) any later version.
 
 obj-m := kexec_mod.o
+ifeq ($(ARCH),x86)
+kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
+kexec_mod-y += arch/x86/machine_kexec.o arch/x86/relocate_kernel.o
+else
 obj-m += arch/$(ARCH)/
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
+endif
 
 ccflags-y := -I$(src)/ -fno-unwind-tables -fno-asynchronous-unwind-tables
+ccflags-y += -Wno-error=missing-attributes

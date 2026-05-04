@@ -162,16 +162,20 @@ out:
 static inline int kexec_load_check(unsigned long nr_segments,
 				   unsigned long flags)
 {
+	#ifdef LOADING_KEXEC_IMAGE
 	int result;
+	#endif
 
 	/* We only trust the superuser with rebooting the system. */
 	if (!capable(CAP_SYS_BOOT) || kexec_load_disabled)
 		return -EPERM;
 
-	/* Permit LSMs and IMA to fail the kexec */
+	/* Permit LSMs and IMA to fail the kexec on kernels with this hook. */
+#ifdef LOADING_KEXEC_IMAGE
 	result = security_kernel_load_data(LOADING_KEXEC_IMAGE, 0);
 	if (result < 0)
 		return result;
+#endif
 
 	/*
 	 * Verify we have a legal set of flags

@@ -18,7 +18,6 @@
 #include <linux/kallsyms.h>
 #include <linux/slab.h>
 #include <asm/uaccess.h>
-#include <asm/virt.h>
 
 #include "kexec_compat.h"
 
@@ -52,6 +51,11 @@ void cpu_hotplug_enable(void)
 static void *ksym(const char *name)
 {
 	return (void *)kallsyms_lookup_name(name);
+}
+
+void *kexec_ksym(const char *name)
+{
+	return ksym(name);
 }
 
 int kexec_compat_load()

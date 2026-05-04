@@ -23,4 +23,9 @@ int kexec_compat_load(void);
  */
 void kexec_compat_unload(void);
 
+/**
+ * Resolve a kernel symbol by name.
+ */
+void *kexec_ksym(const char *name);
+
 #endif /* LINUX_KEXEC_COMPAT_H */

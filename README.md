@@ -1,5 +1,5 @@
-# kexec-mod-arm64
-Kexec as loadable kernel module for Linux ARM64 kernels based on
+# kexec-mod
+Kexec as a loadable kernel module for Linux kernels based on
 [kexec-module](https://github.com/amonakov/kexec-module).
 
 ## Purpose
@@ -7,6 +7,16 @@ This loadable kernel module enables users of Linux kernels without built-in
 Kexec support to still make use of Kexec functionality. For instance, you may
 use this module to boot to a more recent kernel if you are unable to replace
 the boot image.
+
+## Support status
+
+| Kernel | Arch | Status |
+| --- | --- | --- |
+| Linux 4.14 | x86_64 | Builds as `kexec_mod.ko` |
+| Linux 5.x | arm64 | Original upstream support, not reverified in this fork yet |
+
+The current x86_64 path targets the classic `kexec_load` flow. Crash-kexec and
+`kexec_file_load` are not wired up in this module path yet.
 
 ## Building
 The project is comprised of two parts:
@@ -31,8 +41,27 @@ Then, build the module using `make`:
 ```bash
 make KDIR=/path/to/linux
 ```
-This will build `kexec_mod.ko` and `kexec_mod_$ARCH.ko` which can be loaded
-into the Linux kernel.
+This builds `kexec_mod.ko`. Some architectures may also build an arch-specific
+companion module while that support is being consolidated.
+
+For out-of-tree kernel builds, point `KDIR` at the prepared build output, or
+pass `O` with the source tree:
+
+```bash
+make KDIR=/path/to/linux O=/path/to/linux-build
+```
+
+The ChromiumOS 4.14 x86_64 source tree used for initial verification is:
+
+```bash
+/home/appleflyer/chromiumos/src/third_party/kernel/4.14
+```
+
+The modules were built successfully against a prepared x86_64 output directory:
+
+```bash
+make -C kernel KDIR=/tmp/opencode/kexec-kernel-4.14-build
+```
 
 ### User-space helper
 Enter the `user` directory and build the helper as follows:
