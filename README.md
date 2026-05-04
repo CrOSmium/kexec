@@ -64,6 +64,8 @@ The project is comprised of two parts:
 via `/dev/kexec`.
 - `user/` contains a helper library that allows the use of an unpatched
 `kexec-tools`.
+- `bin/` contains static helper binaries, including a patched x86_64 `kexec`
+that talks to `/dev/kexec` directly.
 
 ### Pre-requisites
 Make sure you have installed the necessary packages for building Linux kernel
@@ -153,6 +155,16 @@ make
 ```
 This will build `redir.so` that acts as an `LD_PRELOAD` interposer for Kexec
 syscalls, allowing the use of unpatched `kexec-tools`.
+
+If the target does not have `kexec-tools`, use the static patched binary instead:
+
+```bash
+bin/kexec-static-x86_64-devkexec -c -l /path/to/bzImage --reuse-cmdline
+bin/kexec-static-x86_64-devkexec -e
+```
+
+The static binary does not require `LD_PRELOAD` because it calls `/dev/kexec`
+directly.
 
 ## Usage
 Make sure you have built the module and user-space helper. Also check whether you

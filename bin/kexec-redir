@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+usage() {
+	cat >&2 <<'EOF'
+usage: kexec-redir [--redir-so PATH] [--kexec-bin PATH] -- KEXEC_ARGS...
+
+Environment:
+  KEXEC_REDIR_SO   Path to redir.so. Defaults to ../user/redir.so next to repo.
+  KEXEC_BIN        kexec binary to run. Defaults to kexec from PATH.
+
+Examples:
+  kexec-redir --redir-so /tmp/redir.so -- -c -l /tmp/bzImage --reuse-cmdline
+  kexec-redir --redir-so /tmp/redir.so -- -e
+EOF
+}
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+redir_so=${KEXEC_REDIR_SO:-"$script_dir/../user/redir.so"}
+kexec_bin=${KEXEC_BIN:-kexec}
+
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--redir-so)
+			[ "$#" -ge 2 ] || { usage; exit 2; }
+			redir_so=$2
+			shift 2
+			;;
+		--kexec-bin)
+			[ "$#" -ge 2 ] || { usage; exit 2; }
+			kexec_bin=$2
+			shift 2
+			;;
+		--)
+			shift
+			break
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		*)
+			break
+			;;
+	esac
+done
+
+if [ "$#" -eq 0 ]; then
+	usage
+	exit 2
+fi
+
+if [ ! -f "$redir_so" ]; then
+	printf 'kexec-redir: redir.so not found: %s\n' "$redir_so" >&2
+	exit 1
+fi
+
+LD_PRELOAD=$redir_so exec "$kexec_bin" "$@"

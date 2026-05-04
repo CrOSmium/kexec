@@ -11,6 +11,7 @@
 #include <linux/reboot.h>
 #include <linux/numa.h>
 #include <linux/io.h>
+#include <linux/ioport.h>
 #include <linux/suspend.h>
 #include <linux/vmalloc.h>
 #include <linux/mem_encrypt.h>
@@ -33,9 +34,6 @@ typedef int (*kernel_ident_mapping_init_t)(struct x86_mapping_info *info,
 						   unsigned long pend);
 
 static kernel_ident_mapping_init_t kernel_ident_mapping_init_ptr;
-static int *direct_gbpages_ptr;
-static int *nr_pfn_mapped_ptr;
-static struct range *pfn_mapped_ptr;
 static unsigned long *sme_me_mask_ptr;
 #ifdef CONFIG_X86_IO_APIC
 static void (*disable_io_apic_ptr)(void);
@@ -47,16 +45,12 @@ static bool kexec_x86_resolve_symbols(void)
 		return true;
 
 	kernel_ident_mapping_init_ptr = kexec_ksym("kernel_ident_mapping_init");
-	direct_gbpages_ptr = kexec_ksym("direct_gbpages");
-	nr_pfn_mapped_ptr = kexec_ksym("nr_pfn_mapped");
-	pfn_mapped_ptr = kexec_ksym("pfn_mapped");
 	sme_me_mask_ptr = kexec_ksym("sme_me_mask");
 #ifdef CONFIG_X86_IO_APIC
 	disable_io_apic_ptr = kexec_ksym("disable_IO_APIC");
 #endif
 
-	return kernel_ident_mapping_init_ptr && direct_gbpages_ptr &&
-	       nr_pfn_mapped_ptr && pfn_mapped_ptr;
+	return !!kernel_ident_mapping_init_ptr;
 }
 
 static bool kexec_x86_sme_active(void)
@@ -141,6 +135,37 @@ static void *alloc_pgt_page(void *data)
 	return p;
 }
 
+static int map_system_ram_resource(struct x86_mapping_info *info, pgd_t *pgd,
+				   struct resource *res)
+{
+	unsigned long start, end;
+	int ret;
+
+	for (; res; res = res->sibling) {
+		if (res->child) {
+			ret = map_system_ram_resource(info, pgd, res->child);
+			if (ret)
+				return ret;
+		}
+
+		if ((res->flags & IORESOURCE_SYSTEM_RAM) != IORESOURCE_SYSTEM_RAM)
+			continue;
+		if (!(res->flags & IORESOURCE_BUSY))
+			continue;
+
+		start = res->start & PAGE_MASK;
+		end = PAGE_ALIGN(res->end + 1);
+		if (end <= start)
+			continue;
+
+		ret = kernel_ident_mapping_init_ptr(info, pgd, start, end);
+		if (ret)
+			return ret;
+	}
+
+	return 0;
+}
+
 static int init_pgtable(struct kimage *image, unsigned long start_pgtable)
 {
 	struct x86_mapping_info info = {
@@ -157,18 +182,9 @@ static int init_pgtable(struct kimage *image, unsigned long start_pgtable)
 	level4p = (pgd_t *)__va(start_pgtable);
 	clear_page(level4p);
 
-	if (*direct_gbpages_ptr)
-		info.direct_gbpages = true;
-
-	for (i = 0; i < *nr_pfn_mapped_ptr; i++) {
-		mstart = pfn_mapped_ptr[i].start << PAGE_SHIFT;
-		mend = pfn_mapped_ptr[i].end << PAGE_SHIFT;
-
-		result = kernel_ident_mapping_init_ptr(&info, level4p,
-						       mstart, mend);
-		if (result)
-			return result;
-	}
+	result = map_system_ram_resource(&info, level4p, iomem_resource.child);
+	if (result)
+		return result;
 
 	for (i = 0; i < image->nr_segments; i++) {
 		mstart = image->segment[i].mem;
