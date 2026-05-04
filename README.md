@@ -32,14 +32,30 @@ Module.symvers
 ```
 
 `Module.symvers` is especially important when `CONFIG_MODVERSIONS` is enabled.
-The module version string comes from `include/generated/utsrelease.h`; there is
-no safe standalone `KERNEL_VERSION` flag. If `UTS_RELEASE` does not match the
-target kernel's `uname -r`, `insmod` can reject the module.
+The module version string comes from `include/generated/utsrelease.h`. If
+`UTS_RELEASE` does not match the target kernel's `uname -r`, `insmod` can reject
+the module.
 
-On installed systems `/lib/modules/$(uname -r)/build` is often the right path,
-but extracted root filesystems may contain a broken absolute symlink. In that
-case, use the real build directory or recreate one from matching source and
-config.
+This repo provides a `KERNEL_VERSION` convenience flag for already-built target
+kernels. It updates `include/generated/utsrelease.h` and
+`include/config/kernel.release` in the prepared build directory before building
+the module. Use it only when you know the exact target `uname -r`.
+
+`KERNEL_COMPAT` selects which kernel internal API/ABI implementation to compile.
+It is separate from `KERNEL_VERSION`: compatibility controls source code paths,
+while version controls module vermagic.
+
+Current compatibility values:
+
+| `ARCH` | `KERNEL_COMPAT` | Meaning |
+| --- | --- | --- |
+| `x86` | `4.14` | Linux 4.14 x86_64 kexec internals |
+| `arm64` | `5.x` | Original upstream Linux 5.x arm64 path |
+
+On installed systems `/lib/modules/$(uname -r)/build` is often the right
+`KERNEL_BUILD` path, but extracted root filesystems may contain a broken absolute
+symlink. In that case, use the real build directory or recreate one from
+matching source and config.
 
 ## Building
 The project is comprised of two parts:
@@ -60,39 +76,61 @@ Enter the `kernel` directory:
 cd kernel/
 ```
 
-Then build the module against a prepared kernel build directory:
+Then build the module against a prepared kernel build directory. `KERNEL_BUILD`
+means the prepared output directory containing generated headers and, ideally,
+`Module.symvers`:
 
 ```bash
-make KDIR=/path/to/kernel-build
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.14
 ```
 
-You can specify the target architecture explicitly:
+You must specify both the target architecture and the kernel-internals
+compatibility profile:
 
 ```bash
-make KDIR=/path/to/kernel-build ARCH=x86
-make KDIR=/path/to/kernel-build ARCH=arm64
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.14
+make KERNEL_BUILD=/path/to/kernel-build ARCH=arm64 KERNEL_COMPAT=5.x
 ```
 
 This builds `kexec_mod.ko`. Some architectures may also build an arch-specific
 companion module while that support is being consolidated.
 
-For out-of-tree kernel builds where `KDIR` is the source tree and generated
-files live elsewhere, pass `O`:
+For split source/output kernel builds, use `KERNEL_SRC` for the kernel source
+tree and `KERNEL_BUILD` for the prepared generated output directory:
 
 ```bash
-make KDIR=/path/to/linux-source O=/path/to/linux-build ARCH=x86
+make KERNEL_SRC=/path/to/linux-source KERNEL_BUILD=/path/to/linux-build \
+  ARCH=x86 KERNEL_COMPAT=4.14
 ```
 
 For ChromiumOS 4.14 x86_64, use `ARCH=x86`, not `ARCH=x86_64`:
 
 ```bash
-make KDIR=/path/to/prepared-4.14-build ARCH=x86
+make KERNEL_BUILD=/path/to/prepared-4.14-build ARCH=x86 KERNEL_COMPAT=4.14
+```
+
+To force the exact vermagic for an already-built ChromeOS kernel:
+
+```bash
+make KERNEL_SRC=/path/to/linux-source KERNEL_BUILD=/path/to/linux-build \
+  ARCH=x86 \
+  KERNEL_COMPAT=4.14 \
+  KERNEL_VERSION=4.14.91-18023-g2ab161c540baf
+```
+
+If you prefer native Kbuild behavior, provide just the suffix with
+`LOCALVERSION`, then refresh the kernel release files before building:
+
+```bash
+make -C /path/to/linux-source O=/path/to/linux-build ARCH=x86 \
+  LOCALVERSION=-18023-g2ab161c540baf \
+  include/generated/utsrelease.h include/config/kernel.release
 ```
 
 For arm64:
 
 ```bash
-make KDIR=/path/to/prepared-arm64-build ARCH=arm64
+make KERNEL_BUILD=/path/to/prepared-arm64-build ARCH=arm64 KERNEL_COMPAT=5.x
 ```
 
 The ChromiumOS 4.14 x86_64 source tree used for initial verification is:
@@ -104,7 +142,8 @@ The ChromiumOS 4.14 x86_64 source tree used for initial verification is:
 The module was built successfully against a prepared x86_64 output directory:
 
 ```bash
-make -C kernel KDIR=/tmp/opencode/kexec-kernel-4.14-build ARCH=x86
+make -C kernel KERNEL_BUILD=/tmp/opencode/kexec-kernel-4.14-build ARCH=x86 \
+  KERNEL_COMPAT=4.14
 ```
 
 ### User-space helper

@@ -9,12 +9,27 @@
 # (at your option) any later version.
 
 obj-m := kexec_mod.o
+ifeq ($(KERNEL_COMPAT),)
+$(error KERNEL_COMPAT is required; use KERNEL_COMPAT=4.14 for Linux 4.14 x86_64)
+endif
 ifeq ($(ARCH),x86)
+ifeq ($(KERNEL_COMPAT),4.14)
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
 kexec_mod-y += arch/x86/machine_kexec.o arch/x86/relocate_kernel.o
 else
+$(error Unsupported KERNEL_COMPAT=$(KERNEL_COMPAT) for ARCH=x86)
+endif
+else
+ifeq ($(ARCH),arm64)
+ifeq ($(KERNEL_COMPAT),5.x)
 obj-m += arch/$(ARCH)/
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
+else
+$(error Unsupported KERNEL_COMPAT=$(KERNEL_COMPAT) for ARCH=arm64)
+endif
+else
+$(error Unsupported ARCH=$(ARCH))
+endif
 endif
 
 ccflags-y := -I$(src)/ -fno-unwind-tables -fno-asynchronous-unwind-tables

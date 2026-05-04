@@ -93,7 +93,7 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		if (!p4d)
 			goto err;
 		image->arch.p4d = p4d;
-		set_pgd(pgd, __pgd(__pa(p4d) | _KERNPG_TABLE));
+		*pgd = __pgd(__pa(p4d) | _KERNPG_TABLE);
 	}
 	p4d = p4d_offset(pgd, vaddr);
 	if (!p4d_present(*p4d)) {
@@ -101,7 +101,7 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		if (!pud)
 			goto err;
 		image->arch.pud = pud;
-		set_p4d(p4d, __p4d(__pa(pud) | _KERNPG_TABLE));
+		*p4d = __p4d(__pa(pud) | _KERNPG_TABLE);
 	}
 	pud = pud_offset(p4d, vaddr);
 	if (!pud_present(*pud)) {
@@ -109,7 +109,7 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		if (!pmd)
 			goto err;
 		image->arch.pmd = pmd;
-		set_pud(pud, __pud(__pa(pmd) | _KERNPG_TABLE));
+		*pud = __pud(__pa(pmd) | _KERNPG_TABLE);
 	}
 	pmd = pmd_offset(pud, vaddr);
 	if (!pmd_present(*pmd)) {
@@ -117,7 +117,7 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		if (!pte)
 			goto err;
 		image->arch.pte = pte;
-		set_pmd(pmd, __pmd(__pa(pte) | _KERNPG_TABLE));
+		*pmd = __pmd(__pa(pte) | _KERNPG_TABLE);
 	}
 	pte = pte_offset_kernel(pmd, vaddr);
 	set_pte(pte, pfn_pte(paddr >> PAGE_SHIFT, PAGE_KERNEL_EXEC_NOENC));
