@@ -1,0 +1,126 @@
+ambassador-legacy.zip:
+Linux version 4.19.155-26920-gcd4ba3cf503e (chrome-bot@chromeos-ci-legacy-us-east1-d-x32-16-ywwf) (Chromium OS 11.0_pre399094_p20200824-r12 clang version 11.0.0 (/var/tmp/portage/sys-devel/llvm-11.0_pre399094_p20200824-r12/work/llvm-11.0_pre399094_p20200824/clang 83080a294ad7d145d758821bcf4354ad0cb7d299)) #3 SMP PREEMPT Sat Sep 11 16:29:24 PDT 2021
+
+banon-legacy.zip:
+Linux version 3.18.0-07185-g475247c (chrome-bot@build21-m2.golo.chromium.org) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Tue Jan 16 03:16:57 PST 2018
+
+brask-legacy.zip:
+Linux version 5.10.99-14982-g4db00c6d691c (chrome-bot@localhost) (Chromium OS 14.0_pre437112_p20211208-r7 clang version 14.0.0 (/var/tmp/portage/sys-devel/llvm-14.0_pre437112_p20211208-r7/work/llvm-14.0_pre437112_p20211208/clang 79d58b4d3017d159bf09a77398c9a116128de193), LLD 14.0.0) #2 SMP PREEMPT Wed Oct 12 18:14:11 PDT 2022
+
+brya-legacy.zip:
+Linux version 5.10.99-14824-g0ca65d0fc159 (chrome-bot@localhost) (Chromium OS 14.0_pre437112_p20211208-r7 clang version 14.0.0 (/var/tmp/portage/sys-devel/llvm-14.0_pre437112_p20211208-r7/work/llvm-14.0_pre437112_p20211208/clang 79d58b4d3017d159bf09a77398c9a116128de193), LLD 14.0.0) #2 SMP PREEMPT Tue May 17 10:11:00 PDT 2022
+
+clapper-legacy.zip:
+Linux version 3.10.18 (chrome-bot@build123-m2) (gcc version 4.8.x-google 20130905 (prerelease) (4.8.1_cos_gg_feea904_4.8.1-r67) ) #3 SMP Tue May 27 02:05:31 PDT 2014
+
+coral-legacy.zip:
+Linux version 4.4.96-12113-g2559ad374aeb (chrome-bot@build4-m2.golo.chromium.org) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r170-0c5a656a1322e137fa4a251f2ccc6c4022918c0a_4.9.2-r170) ) #2 SMP PREEMPT Tue Dec 25 02:15:52 PST 2018
+
+corsola-legacy.zip:
+Linux version 5.15.74-12848-g65b187c79ae4 (chrome-bot@ ) #2 SMP PREEMPT Tue Dec 6 19:07:10 PST l
+
+cyan-legacy.zip:
+Linux version 3.18.0-07188-gfcafe78f (chrome-bot@cros-beefy533-c2) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Tue Oct 9 03:36:13 PDT 2018
+
+dedede-legacy.zip:
+Linux version 5.4.85-22138-ga9994f5cad40 (chrome-bot@chromeos-ci-factory-us-east1-d-x32-0-o6l6) (Chromium OS 12.0_pre408248_p20201125-r5 clang version 12.0.0 (/var/tmp/portage/sys-devel/llvm-12.0_pre408248_p20201125-r5/work/llvm-12.0_pre408248_p20201125/clang f402e682d0ef5598eeffc9a21a691b03e602ff58)) #2 SMP PREEMPT Sat Apr 2 14:11:30 PDT 2022
+
+edgar-legacy.zip:
+Linux version 3.18.0-07189-g682a4de (chrome-bot@build2-m2.golo.chromium.org) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Thu Nov 22 05:01:08 PST 2018
+
+elm-legacy.zip:
+Linux version 3.18.0-12342-g469043243431 #2 SMP PREEMPT Thu Oct 1 23:36:18 PDT 2020
+
+enguarde-legacy.zip:
+Linux version 3.10.18 (chrome-bot@build122-m2) (gcc version 4.8.x-google 20140307 (prerelease) (4.8.2_cos_gg_38c6bf0_4.8.2-r76) ) #3 SMP Thu Jan 29 00:24:11 PST 2015
+
+fizz-legacy.zip:
+Linux version 4.4.96-12205-gb2642ed2c406-dirty (chrome-bot@chromeos-ci-legacy-us-central1-b-x32-45-955r) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r171-0c5a656a1322e137fa4a251f2ccc6c4022918c0a_4.9.2-r171) ) #2 SMP PREEMPT Thu Mar 26 16:18:27 PDT 2020
+
+glimmer-legacy.zip:
+Linux version 3.10.18 (chrome-bot@build123-m2) (gcc version 4.8.x-google 20130905 (prerelease) (4.8.1_cos_gg_feea904_4.8.1-r67) ) #3 SMP Mon May 19 22:59:05 PDT 2014
+
+grunt-legacy.zip:
+Linux version 4.14.75-07790-ga53de141176c (chrome-bot@chromeos-factory-us-central1-b-x32-44-jrrc) (Chromium OS 8.0_pre339409_p20180926-r3 clang version 8.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/clang.git 6601c8f525499269dba75f75bbd1ee2671aaa262) (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm.git 36f54002c931a026f490f9fb074c11d91e3487a2) (based on LLVM 8.0.0svn)) #2 SMP PREEMPT Sat May 4 20:46:07 PDT 2019
+
+hana-legacy.zip:
+Linux version 3.18.0-12343-gd75f03c68cfc #2 SMP PREEMPT Fri Jan 1 13:12:31 PST 2021
+
+hatch-legacy.zip:
+Linux version 4.19.84-16188-gc17c68931bc53 (chrome-bot@chromeos-ci-factory-us-central1-b-x32-0-ku8x) (Chromium OS 10.0_pre370808_p20191029-r3 clang version 10.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm-project 1bea97c971d60f261f1bdfaa7b6d9cb30a6962fd) (based on LLVM 10.0.0svn)) #2 SMP PREEMPT Tue Jul 27 14:02:12 PDT 2021
+
+jacuzzi-legacy.zip:
+Linux version 4.19.78-07652-g4af3278c5c8f (chrome-bot@ &svn)) #2 SMP PREEMPT Wed Jan 20 12:56:35 PST 2021
+
+jacuzzi_makomo-legacy.zip:
+Linux version 4.19.78-15445-ga7cec41239350 (chrome-bot@ &svn)) #2 SMP PREEMPT Thu Jun 10 18:54:14 PDT 2021
+
+kalista-legacy.zip:
+Linux version 4.4.132-14140-gae7aa988f6b8 (chrome-bot@chromeos-legacy-release-us-east1-d-x32-61-8f2n) (Chromium OS 7.0_pre328903_p20180425-r5 clang version 7.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/clang.git e7408fe366bb18923fa360b069b4e4566203f34f) (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm.git 95561668f063fbcb8195bde05ecede721ece4ba4) (based on LLVM 7.0.0svn)) #2 SMP PREEMPT Fri May 17 05:23:45 PDT 2019
+
+kefka-legacy.zip:
+Linux version 3.18.0-07189-g682a4de (chrome-bot@chromeos-legacy-release-us-central1-b-x32-41-6kgp) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Mon Jun 10 16:34:50 PDT 2019
+
+kukui-legacy.zip:
+Linux version 4.19.78-07489-gb0e57f9c96f2 (chrome-bot@ %svn)) #2 SMP PREEMPT Mon Mar 9 23:55:38 PDT 2020
+
+lulu-legacy.zip:
+Linux version 3.14.0 (chrome-bot@build290-m2) (gcc version 4.8.x-google 20140307 (prerelease) (4.8.2_cos_gg_7af1e53_4.8.2-r77) ) #3 SMP Tue Jul 14 02:13:15 PDT 2015
+
+nami-legacy.zip:
+Linux version 4.4.132-14140-gae7aa988f6b8 (chrome-bot@chromeos-legacy-release-us-east1-d-x32-14-zvjt) (Chromium OS 7.0_pre328903_p20180425-r5 clang version 7.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/clang.git e7408fe366bb18923fa360b069b4e4566203f34f) (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm.git 95561668f063fbcb8195bde05ecede721ece4ba4) (based on LLVM 7.0.0svn)) #2 SMP PREEMPT Mon Jun 10 18:53:12 PDT 2019
+
+nissa-legacy.zip:
+Linux version 5.15.74-14076-g631ce1c040cc (chrome-bot@chromeos-ci-factory-us-central2-c-x32-5-soat) (Chromium OS 15.0_pre465103_p20220825-r3 clang version 15.0.0 (/var/tmp/portage/sys-devel/llvm-15.0_pre465103_p20220825-r3/work/llvm-15.0_pre465103_p20220825/clang db1978b67431ca3462ad8935bf662c15750b8252), LLD 15.0.0) #3 SMP PREEMPT Tue Dec 20 21:24:13 PST 2022
+
+octopus-legacy.zip:
+Linux version 4.14.91-18023-g2ab161c540baf (chrome-bot@chromeos-ci-factory-us-east1-d-x32-0-zi8v) (Chromium OS 8.0_pre339409_p20180926-r8 clang version 8.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/clang.git 6601c8f525499269dba75f75bbd1ee2671aaa262) (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm.git 36f54002c931a026f490f9fb074c11d91e3487a2) (based on LLVM 8.0.0svn)) #2 SMP PREEMPT Fri May 14 03:38:12 PDT 2021
+
+orco-legacy.zip:
+Linux version 3.10.18 (chrome-bot@build121-m2) (gcc version 4.8.x-google 20140307 (prerelease) (4.8.2_cos_gg_38c6bf0_4.8.2-r76) ) #3 SMP Thu Jul 9 07:18:41 PDT 2015
+
+puff-legacy.zip:
+Linux version 4.19.131-09615-g5b612c0e70ad (chrome-bot@chromeos-ci-factory-us-central2-c-x32-0-ytkq) (Chromium OS 11.0_pre394483_p20200618-r2 clang version 11.0.0 (/var/cache/chromeos-cache/distfiles/host/egit-src/llvm-project b726d071b4aa46004228fc38ee5bfd167f999bfe)) #2 SMP PREEMPT Tue Sep 22 00:01:52 PDT 2020
+
+pyro-legacy.zip:
+Linux version 4.4.35-06807-g8223b14 (chrome-bot@build19-m2.golo.chromium.org) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r139-fe767fbb6d580458aeea609ac5c82b600acce63d_4.9.2-r139) ) #3 SMP PREEMPT Wed Sep 6 22:10:44 PDT 2017
+
+reef-legacy.zip:
+Linux version 4.4.35-06808-ga3626e3 (chrome-bot@cros-beefy533-c2) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r139-fe767fbb6d580458aeea609ac5c82b600acce63d_4.9.2-r139) ) #3 SMP PREEMPT Wed Oct 17 04:56:57 PDT 2018
+
+reks-legacy.zip:
+Linux version 3.18.0-07184-g62186eb (chrome-bot@build290-m2.golo.chromium.org) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Thu Jul 13 20:57:35 PDT 2017
+
+relm-legacy.zip:
+Linux version 3.18.0-07189-g682a4de (chrome-bot@build4-m2.golo.chromium.org) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #2 SMP Tue Nov 20 09:23:18 PST 2018
+
+sand-legacy.zip:
+Linux version 4.4.35-06808-ga3626e3 (chrome-bot@cros-beefy533-c2) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r139-fe767fbb6d580458aeea609ac5c82b600acce63d_4.9.2-r139) ) #3 SMP PREEMPT Mon Nov 5 10:35:03 PST 2018
+
+sentry-legacy.zip:
+Linux version 3.18.0-12437-g39dcd99 (chrome-bot@build123-m2) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_b6125c7_4.9.2-r115) ) #3 SMP PREEMPT Fri Jul 15 08:10:41 PDT 2016
+
+snappy-legacy.zip:
+Linux version 4.4.35-06808-ga3626e3 (chrome-bot@chromeos-ci-factory-us-east1-d-x32-4-txsn) (gcc version 4.9.x 20150123 (prerelease) (4.9.2_cos_gg_4.9.2-r139-fe767fbb6d580458aeea609ac5c82b600acce63d_4.9.2-r139) ) #2 SMP PREEMPT Sun Jan 31 16:57:15 PST 2021
+
+stout-legacy.zip:
+Linux version 3.4.0 (chrome-bot@build70-m2) (gcc version 4.6.x-google 20120301 (prerelease) (gcc-4.6.3_cos_gg_2a32ae6) ) #3 SMP Thu Sep 5 23:22:31 PDT 2013
+
+strongbad-legacy.zip:
+Linux version 5.4.170-17496-gf463ad96a3ad (chrome-bot@ Jcd442157cff4aad209ae532cbf031abbe10bc1df)) #2 SMP PREEMPT Sun Apr 3 22:14:12 PDT 2022
+
+tidus-legacy.zip:
+Linux version 3.14.0 (chrome-bot@build291-m2) (gcc version 4.9.x-google 20140827 (prerelease) (4.9.1_cos_gg_2f9796c_4.9.1-r86) ) #3 SMP Sat May 16 02:45:25 PDT 2015
+
+trogdor-legacy.zip:
+Linux version 5.4.75-10790-g574025e398d9 (chrome-bot@ kdistfiles/egit-src/llvm-project b726d071b4aa46004228fc38ee5bfd167f999bfe)) #2 SMP PREEMPT Tue Jan 12 01:45:06 PST 2021
+
+ultima-legacy.zip:
+Linux version 3.18.0-07146-g34c8663 (chrome-bot@build290-m2) (gcc version 4.9.x-google 20150123 (prerelease) (4.9.2_cos_gg_fae0d5c_4.9.2-r109) ) #3 SMP Wed Mar 23 09:07:02 PDT 2016
+
+volteer-legacy.zip:
+Linux version 5.4.76-20406-gf3b6b1a92642 (chrome-bot@chromeos-ci-factory-us-central1-b-x32-1-a5fo) (Chromium OS 11.0_pre399094_p20200824-r12 clang version 11.0.0 (/var/tmp/portage/sys-devel/llvm-11.0_pre399094_p20200824-r12/work/llvm-11.0_pre399094_p20200824/clang 83080a294ad7d145d758821bcf4354ad0cb7d299)) #2 SMP PREEMPT Wed Jun 30 12:24:27 PDT 2021
+
+zork-legacy.zip:
+Linux version 5.4.85-22101-gee65150f6154 (chrome-bot@chromeos-ci-factory-us-central1-b-x32-0-krza) (Chromium OS 12.0_pre408248_p20201125-r7 clang version 12.0.0 (/var/tmp/portage/sys-devel/llvm-12.0_pre408248_p20201125-r7/work/llvm-12.0_pre408248_p20201125/clang f402e682d0ef5598eeffc9a21a691b03e602ff58)) #2 SMP PREEMPT Wed Jul 20 08:23:18 PDT 2022
+

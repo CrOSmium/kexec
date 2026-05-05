@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: kernelconf-board [--verbose] <board> [chromiumos-src]
+
+Print the CHROMEOS_KERNEL_SPLITCONFIG selected by a ChromeOS board profile.
+chromiumos-src defaults to ~/chromiumos/src.
+
+By default, print only the splitconfig value.
+EOF
+}
+
+verbose=0
+if [[ ${1:-} == "-v" || ${1:-} == "--verbose" ]]; then
+	verbose=1
+	shift
+fi
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" || $# -lt 1 || $# -gt 2 ]]; then
+	usage
+	exit $([[ $# -lt 1 || $# -gt 2 ]] && echo 1 || echo 0)
+fi
+
+board=$1
+src=${2:-"$HOME/chromiumos/src"}
+
+repo_root() {
+	local repo=$1
+	local path
+
+	case "$repo" in
+	chromiumos)
+		path="$src/third_party/chromiumos-overlay"
+		[[ -d $path ]] && { printf '%s\n' "$path"; return 0; }
+		;;
+	esac
+
+	for path in \
+		"$src/overlays/$repo" \
+		"$src/private-overlays/$repo" \
+		"$src/third_party/$repo" \
+		"$src/third_party/chromiumos-overlay/$repo"; do
+		[[ -d $path ]] && { printf '%s\n' "$path"; return 0; }
+	done
+
+	return 1
+}
+
+initial_profile() {
+	local path
+
+	for path in \
+		"$src/overlays/overlay-$board/profiles/base" \
+		"$src/private-overlays/overlay-$board/profiles/base" \
+		"$src/overlays/$board/profiles/base" \
+		"$src/private-overlays/$board/profiles/base"; do
+		[[ -d $path ]] && { printf '%s\n' "$path"; return 0; }
+	done
+
+	return 1
+}
+
+declare -A seen=()
+splitconfig=""
+chain=()
+
+read_make_defaults() {
+	local file=$1
+	local line value
+
+	[[ -f $file ]] || return 0
+	while IFS= read -r line; do
+		line=${line%%#*}
+		[[ $line =~ ^[[:space:]]*CHROMEOS_KERNEL_SPLITCONFIG= ]] || continue
+		value=${line#*=}
+		value=${value%%[[:space:]]*}
+		value=${value%\"}
+		value=${value#\"}
+		value=${value%\'}
+		value=${value#\'}
+		splitconfig=$value
+	done < "$file"
+}
+
+visit_profile() {
+	local profile=$1
+	local parent_file parent repo rel root parent_profile
+
+	profile=$(cd "$profile" && pwd -P)
+	[[ -z ${seen[$profile]+x} ]] || return 0
+	seen[$profile]=1
+
+	parent_file="$profile/parent"
+	if [[ -f $parent_file ]]; then
+		while IFS= read -r parent; do
+			parent=${parent%%#*}
+			parent=${parent##+([[:space:]])}
+			parent=${parent%%+([[:space:]])}
+			[[ -n $parent ]] || continue
+
+			if [[ $parent == *:* ]]; then
+				repo=${parent%%:*}
+				rel=${parent#*:}
+				root=$(repo_root "$repo") || {
+					printf 'error: cannot resolve profile repo %q from %s\n' "$repo" "$parent_file" >&2
+					exit 1
+				}
+				parent_profile="$root/profiles/$rel"
+			else
+				parent_profile="$profile/$parent"
+			fi
+
+			[[ -d $parent_profile ]] || {
+				printf 'error: missing parent profile %s from %s\n' "$parent_profile" "$parent_file" >&2
+				exit 1
+			}
+			visit_profile "$parent_profile"
+		done < "$parent_file"
+	fi
+
+	chain+=("$profile")
+	read_make_defaults "$profile/make.defaults"
+}
+
+shopt -s extglob
+start=$(initial_profile) || {
+	printf 'error: cannot find profile for board %q under %s\n' "$board" "$src" >&2
+	exit 1
+}
+
+visit_profile "$start"
+
+if [[ $verbose != 1 ]]; then
+	printf '%s\n' "${splitconfig:-}"
+	exit 0
+fi
+
+printf 'board=%s\n' "$board"
+printf 'profile=%s\n' "$start"
+printf 'CHROMEOS_KERNEL_SPLITCONFIG=%s\n' "${splitconfig:-}"
+printf 'prepareconfig=%s\n' "${splitconfig:-chromiumos-<arch>}"
+printf '\nprofile_chain:\n'
+printf '%s\n' "${chain[@]}"
