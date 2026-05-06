@@ -67,36 +67,74 @@ int kexec_maj;
 struct class *kexec_class;
 struct device *kexec_device;
 dev_t kexec_dev;
+static int init_reached = -1;
+static int init_stage = -1;
+
+module_param(init_reached, int, 0444);
+MODULE_PARM_DESC(init_reached, "Set to 1 after kexec_mod init starts");
+module_param(init_stage, int, 0444);
+MODULE_PARM_DESC(init_stage, "Last completed kexec_mod init stage");
+module_param(kexec_maj, int, 0444);
+MODULE_PARM_DESC(kexec_maj, "Allocated /dev/kexec character-device major");
 
 static int __init
 kexecmod_init(void)
 {
 	int err;
 
+	init_reached = 1;
+	init_stage = 1;
+	pr_err("init reached\n");
+
 	/* Load compatibility layer */
 	if ((err = kexec_compat_load()) != 0) {
 		pr_err("Failed to load: %d\n", err);
 		return err;
 	}
+	init_stage = 2;
 
 	/* Register character device at /dev/kexec */
 	kexec_maj = register_chrdev(0, "kexec", &fops);
-	if (kexec_maj < 0)
+	if (kexec_maj < 0) {
+		pr_err("register_chrdev failed: %d\n", kexec_maj);
 		return kexec_maj;
+	}
+	pr_info("registered char device major %d\n", kexec_maj);
+	init_stage = 3;
+
 	kexec_class = class_create(THIS_MODULE, "kexec");
-	if (IS_ERR(kexec_class))
-		return PTR_ERR(kexec_class);
+	if (IS_ERR(kexec_class)) {
+		err = PTR_ERR(kexec_class);
+		pr_err("class_create failed: %d\n", err);
+		goto err_unregister_chrdev;
+	}
+	init_stage = 4;
+
 	kexec_dev = MKDEV(kexec_maj, 0);
 	kexec_device = device_create(kexec_class, 0, kexec_dev, 0, "kexec");
-	if (IS_ERR(kexec_device))
-		return PTR_ERR(kexec_device);
+	if (IS_ERR(kexec_device)) {
+		err = PTR_ERR(kexec_device);
+		pr_err("device_create failed: %d\n", err);
+		goto err_destroy_class;
+	}
+	init_stage = 5;
 
 	/* Register sysfs object */
 	err = sysfs_create_file(kernel_kobj, &(kexec_loaded_attr.attr));
+	if (err)
+		pr_warn("sysfs_create_file(kexec_loaded) failed: %d\n", err);
+	init_stage = 6;
 
-	pr_info("Kexec functionality now available at /dev/kexec.\n");
+	pr_info("Kexec functionality now available at /dev/kexec (major %d minor 0).\n",
+		kexec_maj);
 
 	return 0;
+
+err_destroy_class:
+	class_destroy(kexec_class);
+err_unregister_chrdev:
+	unregister_chrdev(kexec_maj, "kexec");
+	return err;
 }
 
 module_init(kexecmod_init)

@@ -28,4 +28,9 @@ void kexec_compat_unload(void);
  */
 void *kexec_ksym(const char *name);
 
+/**
+ * Return the target kernel's total RAM page count.
+ */
+unsigned long kexec_compat_totalram_pages(void);
+
 #endif /* LINUX_KEXEC_COMPAT_H */

@@ -50,6 +50,7 @@ Current compatibility values:
 | `ARCH` | `KERNEL_COMPAT` | Meaning |
 | --- | --- | --- |
 | `x86` | `4.14` | Linux 4.14 x86_64 kexec internals |
+| `x86` | `5.15` | Linux 5.15 x86_64 kexec internals |
 | `arm64` | `5.x` | Original upstream Linux 5.x arm64 path |
 
 On installed systems `/lib/modules/$(uname -r)/build` is often the right
@@ -91,6 +92,7 @@ compatibility profile:
 
 ```bash
 make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.14
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=5.15
 make KERNEL_BUILD=/path/to/kernel-build ARCH=arm64 KERNEL_COMPAT=5.x
 ```
 

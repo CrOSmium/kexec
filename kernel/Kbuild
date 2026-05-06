@@ -10,10 +10,10 @@
 
 obj-m := kexec_mod.o
 ifeq ($(KERNEL_COMPAT),)
-$(error KERNEL_COMPAT is required; use KERNEL_COMPAT=4.14 for Linux 4.14 x86_64)
+$(error KERNEL_COMPAT is required; use KERNEL_COMPAT=4.14 or 5.15 for x86)
 endif
 ifeq ($(ARCH),x86)
-ifeq ($(KERNEL_COMPAT),4.14)
+ifneq ($(filter $(KERNEL_COMPAT),4.14 5.15),)
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
 kexec_mod-y += arch/x86/machine_kexec.o arch/x86/relocate_kernel.o
 else
@@ -34,3 +34,6 @@ endif
 
 ccflags-y := -I$(src)/ -fno-unwind-tables -fno-asynchronous-unwind-tables
 ccflags-y += -Wno-error=missing-attributes
+ifeq ($(KERNEL_COMPAT),5.15)
+ccflags-y += -include $(src)/compat-5.15.h
+endif

@@ -44,6 +44,7 @@
 #include <crypto/hash.h>
 
 #include "kexec.h"
+#include "kexec_compat.h"
 #include "kexec_internal.h"
 
 DEFINE_MUTEX(kexec_mutex);
@@ -172,13 +173,13 @@ int sanity_check_segment_list(struct kimage *image)
 	* wasted allocating pages, which can cause a soft lockup.
 	*/
        for (i = 0; i < nr_segments; i++) {
-	       if (PAGE_COUNT(image->segment[i].memsz) > (int) totalram_pages / 2)
+	       if (PAGE_COUNT(image->segment[i].memsz) > kexec_compat_totalram_pages() / 2)
 		       return -EINVAL;
 
 	       total_pages += PAGE_COUNT(image->segment[i].memsz);
        }
 
-       if (total_pages > (int)totalram_pages / 2)
+	if (total_pages > kexec_compat_totalram_pages() / 2)
 	       return -EINVAL;
 
        return 0;
