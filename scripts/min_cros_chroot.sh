@@ -217,7 +217,9 @@ min_cros_prepare_chroot() {
 
   sudo mkdir -p "$chroot_dir"
   if [ ! -x "$chroot_dir/bin/bash" ]; then
+    echo "unpacking SDK $sdk_version to $chroot_dir"
     min_cros_unpack_sdk "$chromiumos_dir" "$chroot_dir" "$sdk_version" "$tarball"
+    echo "finished unpacking SDK $sdk_version"
   fi
 
   mkdir -p "$out_dir"
