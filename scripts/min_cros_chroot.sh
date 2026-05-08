@@ -147,6 +147,9 @@ min_cros_mount_if_needed() {
   if ! findmnt -M "$target" >/dev/null 2>&1; then
     sudo mount "$mode" "$source" "$target"
   fi
+  if [ "$mode" = --rbind ]; then
+    sudo mount --make-rslave "$target"
+  fi
 }
 
 min_cros_bind_ro_if_needed() {
@@ -163,6 +166,9 @@ min_cros_bind_ro_if_needed() {
   fi
   if ! findmnt -M "$target" >/dev/null 2>&1; then
     sudo mount "$mode" "$source" "$target"
+    if [ "$mode" = --rbind ]; then
+      sudo mount --make-rslave "$target"
+    fi
     sudo mount -o remount,bind,ro "$target"
   fi
 }
@@ -196,6 +202,7 @@ min_cros_bind_out_dir() {
   if ! findmnt -M "$target" >/dev/null 2>&1; then
     sudo mount --rbind "$source" "$target"
   fi
+  sudo mount --make-rslave "$target"
 }
 
 min_cros_prepare_chroot() {

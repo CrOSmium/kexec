@@ -39,7 +39,9 @@ repo_root() {
 
 	for path in \
 		"$src/overlays/$repo" \
+		"$src/overlays/project-$repo" \
 		"$src/private-overlays/$repo" \
+		"$src/private-overlays/project-$repo" \
 		"$src/third_party/$repo" \
 		"$src/third_party/chromiumos-overlay/$repo"; do
 		[[ -d $path ]] && { printf '%s\n' "$path"; return 0; }
@@ -64,24 +66,58 @@ initial_profile() {
 
 declare -A seen=()
 splitconfig=""
+profile_arch=""
+chost=""
 chain=()
 
-read_make_defaults() {
+read_make_settings() {
 	local file=$1
-	local line value
+	local line var value
 
 	[[ -f $file ]] || return 0
 	while IFS= read -r line; do
 		line=${line%%#*}
-		[[ $line =~ ^[[:space:]]*CHROMEOS_KERNEL_SPLITCONFIG= ]] || continue
+		[[ $line =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)= ]] || continue
+		var=${BASH_REMATCH[1]}
+		case $var in
+			ARCH|CHOST|CHROMEOS_KERNEL_SPLITCONFIG) ;;
+			*) continue ;;
+		esac
 		value=${line#*=}
 		value=${value%%[[:space:]]*}
 		value=${value%\"}
 		value=${value#\"}
 		value=${value%\'}
 		value=${value#\'}
-		splitconfig=$value
+		case $var in
+			ARCH) profile_arch=$value ;;
+			CHOST) chost=$value ;;
+			CHROMEOS_KERNEL_SPLITCONFIG) splitconfig=$value ;;
+		esac
 	done < "$file"
+}
+
+fallback_splitconfig() {
+	local arch=$profile_arch
+
+	case $arch in
+		amd64) printf '%s\n' chromiumos-x86_64 ;;
+		x86) printf '%s\n' chromiumos-i386 ;;
+		arm64|aarch64) printf '%s\n' chromiumos-arm64 ;;
+		arm) printf '%s\n' chromiumos-arm ;;
+		mips) printf '%s\n' chromiumos-mipsel ;;
+		*)
+			case $chost in
+				x86_64*) printf '%s\n' chromiumos-x86_64 ;;
+				i?86*) printf '%s\n' chromiumos-i386 ;;
+				aarch64*) printf '%s\n' chromiumos-arm64 ;;
+				arm*) printf '%s\n' chromiumos-arm ;;
+				mipsel*) printf '%s\n' chromiumos-mipsel ;;
+				mips*) printf '%s\n' chromiumos-mipseb ;;
+				*) return 1 ;;
+			esac
+			;;
+	esac
 }
 
 visit_profile() {
@@ -121,7 +157,8 @@ visit_profile() {
 	fi
 
 	chain+=("$profile")
-	read_make_defaults "$profile/make.defaults"
+	read_make_settings "$profile/make.defaults"
+	read_make_settings "${profile%%/profiles/*}/make.conf"
 }
 
 shopt -s extglob
@@ -131,6 +168,10 @@ start=$(initial_profile) || {
 }
 
 visit_profile "$start"
+
+if [[ -z $splitconfig ]]; then
+	splitconfig=$(fallback_splitconfig || true)
+fi
 
 if [[ $verbose != 1 ]]; then
 	printf '%s\n' "${splitconfig:-}"
