@@ -15,11 +15,11 @@ KERNEL_RELEASE_DIR := $(if $(KERNEL_BUILD),$(KERNEL_BUILD),$(KERNEL_MAKE_DIR))
 KMAKE_ARGS := $(KERNEL_BUILD_ARG) $(if $(ARCH),ARCH=$(ARCH)) $(if $(LOCALVERSION),LOCALVERSION=$(LOCALVERSION)) KERNEL_COMPAT=$(KERNEL_COMPAT)
 
 ifeq ($(KERNEL_MAKE_DIR),)
-need-kernel-path = $(error KERNEL_BUILD or KERNEL_SRC is required, e.g. make KERNEL_BUILD=/lib/modules/$$(uname -r)/build ARCH=x86 KERNEL_COMPAT=4.14)
+need-kernel-path = $(error KERNEL_BUILD or KERNEL_SRC is required, e.g. make KERNEL_BUILD=/lib/modules/$$(uname -r)/build ARCH=x86 KERNEL_COMPAT=4.x)
 endif
 
 ifeq ($(KERNEL_COMPAT),)
-need-kernel-compat = $(error KERNEL_COMPAT is required, e.g. KERNEL_COMPAT=4.14)
+need-kernel-compat = $(error KERNEL_COMPAT is required, e.g. KERNEL_COMPAT=4.x)
 endif
 
 all: module

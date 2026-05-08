@@ -49,7 +49,8 @@ Current compatibility values:
 
 | `ARCH` | `KERNEL_COMPAT` | Meaning |
 | --- | --- | --- |
-| `x86` | `4.14` | Linux 4.14 x86_64 kexec internals |
+| `x86` | `3.18` | Linux 3.18 x86_64 kexec internals |
+| `x86` | `4.x` | Linux 4.4/4.14 x86_64 kexec internals |
 | `x86` | `5.15` | Linux 5.15 x86_64 kexec internals |
 | `arm64` | `5.x` | Original upstream Linux 5.x arm64 path |
 
@@ -84,14 +85,15 @@ means the prepared output directory containing generated headers and, ideally,
 `Module.symvers`:
 
 ```bash
-make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.14
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.x
 ```
 
 You must specify both the target architecture and the kernel-internals
 compatibility profile:
 
 ```bash
-make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.14
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=3.18
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.x
 make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=5.15
 make KERNEL_BUILD=/path/to/kernel-build ARCH=arm64 KERNEL_COMPAT=5.x
 ```
@@ -104,13 +106,13 @@ tree and `KERNEL_BUILD` for the prepared generated output directory:
 
 ```bash
 make KERNEL_SRC=/path/to/linux-source KERNEL_BUILD=/path/to/linux-build \
-  ARCH=x86 KERNEL_COMPAT=4.14
+  ARCH=x86 KERNEL_COMPAT=4.x
 ```
 
 For ChromiumOS 4.14 x86_64, use `ARCH=x86`, not `ARCH=x86_64`:
 
 ```bash
-make KERNEL_BUILD=/path/to/prepared-4.14-build ARCH=x86 KERNEL_COMPAT=4.14
+make KERNEL_BUILD=/path/to/prepared-4.14-build ARCH=x86 KERNEL_COMPAT=4.x
 ```
 
 To force the exact vermagic for an already-built ChromeOS kernel:
@@ -118,7 +120,7 @@ To force the exact vermagic for an already-built ChromeOS kernel:
 ```bash
 make KERNEL_SRC=/path/to/linux-source KERNEL_BUILD=/path/to/linux-build \
   ARCH=x86 \
-  KERNEL_COMPAT=4.14 \
+  KERNEL_COMPAT=4.x \
   KERNEL_VERSION=4.14.91-18023-g2ab161c540baf
 ```
 
@@ -140,14 +142,14 @@ make KERNEL_BUILD=/path/to/prepared-arm64-build ARCH=arm64 KERNEL_COMPAT=5.x
 The ChromiumOS 4.14 x86_64 source tree used for initial verification is:
 
 ```bash
-/home/appleflyer/chromiumos/src/third_party/kernel/4.14
+/home/appleflyer/chromiumos/src/third_party/kernel/v4.14
 ```
 
 The module was built successfully against a prepared x86_64 output directory:
 
 ```bash
 make -C kernel KERNEL_BUILD=/tmp/opencode/kexec-kernel-4.14-build ARCH=x86 \
-  KERNEL_COMPAT=4.14
+  KERNEL_COMPAT=4.x
 ```
 
 ### User-space helper

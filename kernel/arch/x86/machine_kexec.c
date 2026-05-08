@@ -1,29 +1,39 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * x86_64 kexec transition support for Linux 4.14.
+ * x86_64 kexec transition support for Linux 3.18, 4.x, and 5.15.
  */
 
 #define pr_fmt(fmt) "kexec_mod_x86: " fmt
 
 #include <linux/mm.h>
+#include <linux/version.h>
 #include <linux/string.h>
 #include <linux/gfp.h>
 #include <linux/reboot.h>
 #include <linux/numa.h>
+#include <linux/ftrace.h>
 #include <linux/io.h>
 #include <linux/ioport.h>
 #include <linux/suspend.h>
 #include <linux/vmalloc.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 #include <linux/mem_encrypt.h>
+#endif
 
 #include <asm/init.h>
 #include <asm/pgtable.h>
 #include <asm/tlbflush.h>
 #include <asm/mmu_context.h>
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 0, 0)
+#include <asm/hw_irq.h>
+#else
 #include <asm/io_apic.h>
+#endif
 #include <asm/debugreg.h>
 #include <asm/setup.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 #include <asm/set_memory.h>
+#endif
 
 #include "kexec.h"
 #include "kexec_compat.h"
@@ -34,7 +44,9 @@ typedef int (*kernel_ident_mapping_init_t)(struct x86_mapping_info *info,
 						   unsigned long pend);
 
 static kernel_ident_mapping_init_t kernel_ident_mapping_init_ptr;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 static unsigned long *sme_me_mask_ptr;
+#endif
 #ifdef CONFIG_X86_IO_APIC
 static void (*disable_io_apic_ptr)(void);
 #endif
@@ -45,7 +57,9 @@ static bool kexec_x86_resolve_symbols(void)
 		return true;
 
 	kernel_ident_mapping_init_ptr = kexec_ksym("kernel_ident_mapping_init");
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 	sme_me_mask_ptr = kexec_ksym("sme_me_mask");
+#endif
 #ifdef CONFIG_X86_IO_APIC
 	disable_io_apic_ptr = kexec_ksym("disable_IO_APIC");
 #endif
@@ -53,15 +67,19 @@ static bool kexec_x86_resolve_symbols(void)
 	return !!kernel_ident_mapping_init_ptr;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 static bool kexec_x86_sme_active(void)
 {
 	return sme_me_mask_ptr && *sme_me_mask_ptr;
 }
+#endif
 
 static void free_transition_pgtable(struct kimage *image)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
 	free_page((unsigned long)image->arch.p4d);
 	image->arch.p4d = NULL;
+#endif
 	free_page((unsigned long)image->arch.pud);
 	image->arch.pud = NULL;
 	free_page((unsigned long)image->arch.pmd);
@@ -72,7 +90,9 @@ static void free_transition_pgtable(struct kimage *image)
 
 static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
 	p4d_t *p4d;
+#endif
 	pud_t *pud;
 	pmd_t *pmd;
 	pte_t *pte;
@@ -82,6 +102,7 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 	vaddr = (unsigned long)relocate_kernel;
 	paddr = __pa(page_address(image->control_code_page) + PAGE_SIZE);
 	pgd += pgd_index(vaddr);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
 	if (!pgd_present(*pgd)) {
 		p4d = (p4d_t *)get_zeroed_page(GFP_KERNEL);
 		if (!p4d)
@@ -98,6 +119,16 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		*p4d = __p4d(__pa(pud) | _KERNPG_TABLE);
 	}
 	pud = pud_offset(p4d, vaddr);
+#else
+	if (!pgd_present(*pgd)) {
+		pud = (pud_t *)get_zeroed_page(GFP_KERNEL);
+		if (!pud)
+			goto err;
+		image->arch.pud = pud;
+		set_pgd(pgd, __pgd(__pa(pud) | _KERNPG_TABLE));
+	}
+	pud = pud_offset(pgd, vaddr);
+#endif
 	if (!pud_present(*pud)) {
 		pmd = (pmd_t *)get_zeroed_page(GFP_KERNEL);
 		if (!pmd)
@@ -114,9 +145,14 @@ static int init_transition_pgtable(struct kimage *image, pgd_t *pgd)
 		*pmd = __pmd(__pa(pte) | _KERNPG_TABLE);
 	}
 	pte = pte_offset_kernel(pmd, vaddr);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 	set_pte(pte, pfn_pte(paddr >> PAGE_SHIFT, PAGE_KERNEL_EXEC_NOENC));
+#else
+	set_pte(pte, pfn_pte(paddr >> PAGE_SHIFT, PAGE_KERNEL_EXEC));
+#endif
 	return 0;
 err:
+	free_transition_pgtable(image);
 	return result;
 }
 
@@ -135,6 +171,7 @@ static void *alloc_pgt_page(void *data)
 	return p;
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 static int map_system_ram_resource(struct x86_mapping_info *info, pgd_t *pgd,
 				   struct resource *res)
 {
@@ -165,14 +202,19 @@ static int map_system_ram_resource(struct x86_mapping_info *info, pgd_t *pgd,
 
 	return 0;
 }
+#endif
 
 static int init_pgtable(struct kimage *image, unsigned long start_pgtable)
 {
 	struct x86_mapping_info info = {
 		.alloc_pgt_page = alloc_pgt_page,
 		.context = image,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 		.page_flag = __PAGE_KERNEL_LARGE_EXEC,
 		.kernpg_flag = _KERNPG_TABLE_NOENC,
+#else
+		.pmd_flag = __PAGE_KERNEL_LARGE_EXEC,
+#endif
 	};
 	unsigned long mstart, mend;
 	pgd_t *level4p;
@@ -182,9 +224,20 @@ static int init_pgtable(struct kimage *image, unsigned long start_pgtable)
 	level4p = (pgd_t *)__va(start_pgtable);
 	clear_page(level4p);
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 	result = map_system_ram_resource(&info, level4p, iomem_resource.child);
 	if (result)
 		return result;
+#else
+	for (i = 0; i < nr_pfn_mapped; i++) {
+		mstart = pfn_mapped[i].start << PAGE_SHIFT;
+		mend = pfn_mapped[i].end << PAGE_SHIFT;
+
+		result = kernel_ident_mapping_init_ptr(&info, level4p, mstart, mend);
+		if (result)
+			return result;
+	}
+#endif
 
 	for (i = 0; i < image->nr_segments; i++) {
 		mstart = image->segment[i].mem;
@@ -256,10 +309,17 @@ void machine_kexec(struct kimage *image)
 {
 	unsigned long page_list[PAGES_NR];
 	void *control_page;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)
+	int save_ftrace_enabled;
+#endif
 
 #ifdef CONFIG_KEXEC_JUMP
 	if (image->preserve_context)
 		save_processor_state();
+#endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)
+	save_ftrace_enabled = __ftrace_enabled_save();
 #endif
 
 	local_irq_disable();
@@ -286,15 +346,23 @@ void machine_kexec(struct kimage *image)
 	image->start = relocate_kernel((unsigned long)image->head,
 				       (unsigned long)page_list,
 				       image->start,
-				       image->preserve_context,
-				       kexec_x86_sme_active());
+				       image->preserve_context
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
+				       , kexec_x86_sme_active()
+#endif
+				       );
 
 #ifdef CONFIG_KEXEC_JUMP
 	if (image->preserve_context)
 		restore_processor_state();
 #endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)
+	__ftrace_enabled_restore(save_ftrace_enabled);
+#endif
 }
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 int arch_kexec_post_alloc_pages(void *vaddr, unsigned int pages, gfp_t gfp)
 {
 	if (!kexec_x86_sme_active())
@@ -308,3 +376,4 @@ void arch_kexec_pre_free_pages(void *vaddr, unsigned int pages)
 	if (kexec_x86_sme_active())
 		set_memory_encrypted((unsigned long)vaddr, pages);
 }
+#endif

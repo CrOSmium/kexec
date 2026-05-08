@@ -4,6 +4,7 @@ KERNEL_SRC=~/chromiumos/src/third_party/kernel/v4.14
 KERNEL_BUILD=/tmp/kexec-kern
 HOSTCC=~/kexec/tools/gcc-ovrd
 KERNEL_VER_SHORT=4.14
+KERNEL_COMPAT=4.x
 KERNEL_VERSION=4.14.91-18023-g2ab161c540baf
 KERNELCONF_BOARD=chromeos-intel-pineview 
 
@@ -31,7 +32,7 @@ make -C ~/kexec/kernel clean \
     KERNEL_BUILD="$KERNEL_BUILD" \
     ARCH=x86 \
     HOSTCC="$HOSTCC" \
-    KERNEL_COMPAT="$KERNEL_VER_SHORT" \
+    KERNEL_COMPAT="$KERNEL_COMPAT" \
     KERNEL_VERSION="$KERNEL_VERSION"
 
 make -C ~/kexec/kernel \
@@ -39,6 +40,6 @@ make -C ~/kexec/kernel \
     KERNEL_BUILD="$KERNEL_BUILD" \
     ARCH=x86 \
     HOSTCC="$HOSTCC" \
-    KERNEL_COMPAT="$KERNEL_VER_SHORT" \
+    KERNEL_COMPAT="$KERNEL_COMPAT" \
     KERNEL_VERSION="$KERNEL_VERSION"
 ```

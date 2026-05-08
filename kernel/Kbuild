@@ -10,10 +10,10 @@
 
 obj-m := kexec_mod.o
 ifeq ($(KERNEL_COMPAT),)
-$(error KERNEL_COMPAT is required; use KERNEL_COMPAT=4.14 or 5.15 for x86)
+$(error KERNEL_COMPAT is required; use KERNEL_COMPAT=3.18, 4.x, or 5.15 for x86)
 endif
 ifeq ($(ARCH),x86)
-ifneq ($(filter $(KERNEL_COMPAT),4.14 5.15),)
+ifneq ($(filter $(KERNEL_COMPAT),3.18 4.x 5.15),)
 kexec_mod-y := kexec_drv.o kexec_compat.o kexec.o kexec_core.o
 kexec_mod-y += arch/x86/machine_kexec.o arch/x86/relocate_kernel.o
 else

@@ -15,7 +15,10 @@
 
 #if !defined(__ASSEMBLY__)
 
+#include <linux/version.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
 #include <linux/crash_core.h>
+#endif
 #include <asm/io.h>
 
 #include <uapi/linux/kexec.h>
@@ -23,6 +26,7 @@
 #include <linux/list.h>
 #include <linux/compat.h>
 #include <linux/ioport.h>
+#include <linux/mm.h>
 #include <linux/module.h>
 #include <asm/kexec.h>
 
