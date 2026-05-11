@@ -17,7 +17,7 @@
 #include <linux/gfp.h>
 #include <linux/kexec.h>
 #include <linux/kallsyms.h>
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)
 #include <linux/kprobes.h>
 #endif
 #include <linux/numa.h>
@@ -27,6 +27,10 @@
 #include <asm/uaccess.h>
 
 #include "kexec_compat.h"
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0) && !defined(CONFIG_KPROBES)
+#error "CONFIG_KPROBES is required to resolve kallsyms_lookup_name on this kernel"
+#endif
 
 #undef preempt_count_add
 #undef preempt_count_sub
@@ -142,14 +146,18 @@ void *kexec_ksym(const char *name)
 	return ksym(name);
 }
 
-int kexec_compat_load()
+int kexec_compat_load(void)
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)
 	struct kprobe kp = {
 		.symbol_name = "kallsyms_lookup_name",
 	};
 	int ret;
 
+#if !defined(CONFIG_KPROBES)
+	pr_err("CONFIG_KPROBES is required to resolve kallsyms_lookup_name on this kernel\n");
+	return -ENOSYS;
+#endif
 	ret = register_kprobe(&kp);
 	if (ret) {
 		pr_err("register_kprobe(kallsyms_lookup_name) failed: %d\n", ret);

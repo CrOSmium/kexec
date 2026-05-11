@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * x86_64 kexec transition support for Linux 3.18, 4.x, and 5.x.
+ * x86_64 kexec transition support for Linux 3.18, 4.x, 5.4, and 5.15.
  */
 
 #define pr_fmt(fmt) "kexec_mod_x86: " fmt

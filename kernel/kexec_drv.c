@@ -69,11 +69,14 @@ struct device *kexec_device;
 dev_t kexec_dev;
 static int init_reached = -1;
 static int init_stage = -1;
+static int init_err;
 
 module_param(init_reached, int, 0444);
 MODULE_PARM_DESC(init_reached, "Set to 1 after kexec_mod init starts");
 module_param(init_stage, int, 0444);
 MODULE_PARM_DESC(init_stage, "Last completed kexec_mod init stage");
+module_param(init_err, int, 0444);
+MODULE_PARM_DESC(init_err, "Last kexec_mod init error");
 module_param(kexec_maj, int, 0444);
 MODULE_PARM_DESC(kexec_maj, "Allocated /dev/kexec character-device major");
 
@@ -84,28 +87,33 @@ kexecmod_init(void)
 
 	init_reached = 1;
 	init_stage = 1;
-	pr_err("init reached\n");
+	init_err = 0;
+	pr_alert("init reached\n");
 
 	/* Load compatibility layer */
 	if ((err = kexec_compat_load()) != 0) {
-		pr_err("Failed to load: %d\n", err);
+		init_err = err;
+		pr_alert("compat load failed: %d\n", err);
 		return err;
 	}
 	init_stage = 2;
+	pr_alert("compat loaded\n");
 
 	/* Register character device at /dev/kexec */
 	kexec_maj = register_chrdev(0, "kexec", &fops);
 	if (kexec_maj < 0) {
-		pr_err("register_chrdev failed: %d\n", kexec_maj);
+		init_err = kexec_maj;
+		pr_alert("register_chrdev failed: %d\n", kexec_maj);
 		return kexec_maj;
 	}
-	pr_info("registered char device major %d\n", kexec_maj);
+	pr_alert("registered char device major %d\n", kexec_maj);
 	init_stage = 3;
 
 	kexec_class = class_create(THIS_MODULE, "kexec");
 	if (IS_ERR(kexec_class)) {
 		err = PTR_ERR(kexec_class);
-		pr_err("class_create failed: %d\n", err);
+		init_err = err;
+		pr_alert("class_create failed: %d\n", err);
 		goto err_unregister_chrdev;
 	}
 	init_stage = 4;
@@ -114,10 +122,12 @@ kexecmod_init(void)
 	kexec_device = device_create(kexec_class, 0, kexec_dev, 0, "kexec");
 	if (IS_ERR(kexec_device)) {
 		err = PTR_ERR(kexec_device);
-		pr_err("device_create failed: %d\n", err);
+		init_err = err;
+		pr_alert("device_create failed: %d\n", err);
 		goto err_destroy_class;
 	}
 	init_stage = 5;
+	pr_alert("device created\n");
 
 	/* Register sysfs object */
 	err = sysfs_create_file(kernel_kobj, &(kexec_loaded_attr.attr));
@@ -144,16 +154,21 @@ kexecmod_exit(void)
 {
 	pr_info("Stopping...\n");
 
+	if (init_stage >= 6)
+		sysfs_remove_file(kernel_kobj, &(kexec_loaded_attr.attr));
+
+	if (init_stage >= 5)
+		device_destroy(kexec_class, kexec_dev);
+
+	if (init_stage >= 4)
+		class_destroy(kexec_class);
+
+	if (init_stage >= 3)
+		unregister_chrdev(kexec_maj, "kexec");
+
 	/* Unload compatibility layer */
-	kexec_compat_unload();
-
-	/* Destroy character device */
-	device_destroy(kexec_class, kexec_dev);
-	class_destroy(kexec_class);
-	unregister_chrdev(kexec_maj, "kexec");
-
-	/* Remove sysfs object */
-	sysfs_remove_file(kernel_kobj, &(kexec_loaded_attr.attr));
+	if (init_stage >= 2)
+		kexec_compat_unload();
 }
 
 module_exit(kexecmod_exit);

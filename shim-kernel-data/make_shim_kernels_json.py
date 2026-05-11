@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -8,9 +9,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import urlopen
 
+
 KERNEL_REPO = "chromiumos/third_party/kernel"
 GERRIT_URL = "https://chromium-review.googlesource.com"
 GITILES_URL = "https://chromium.googlesource.com"
+ARCH_SCRIPT = Path(__file__).with_name("kernelarch.sh")
 TZ_OFFSETS = {
     "UTC": "+0000",
     "GMT": "+0000",
@@ -56,6 +59,24 @@ def parse_output(path):
     return entries
 
 
+def parse_links(path):
+    if not path.exists():
+        return {}
+
+    links = {}
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        url = line.strip()
+
+        if not url:
+            continue
+
+        name = url.split("?", 1)[0].rsplit("/", 1)[-1]
+        links[name] = url
+
+    return links
+
+
 def parse_kernel_version(kernel_string):
     match = re.search(r"Linux version\s+(\S+)", kernel_string)
     if not match:
@@ -90,7 +111,7 @@ def parse_kernel_date(kernel_string):
     date_re = re.compile(
         r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+"
         r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+"
-        r"(\d{1,2})\s+(\d{2}:\d{2}:\d{2})\s+([A-Z]{3})\s+(\d{4})\b"
+        r"(\d{1,2})\s+(\d{2}:\d{2}:\d{2})\s+([A-Z]{3})\s+(\d{4})(?!\d)"
     )
     matches = list(date_re.finditer(kernel_string))
 
@@ -168,16 +189,50 @@ def get_gitiles_commit(commit_prefix, cache):
     return commit
 
 
+def get_arch(shim_name, url, cache):
+    if not url:
+        return None
+
+    if url in cache:
+        return cache[url]
+
+    print(f"request: arch lookup {shim_name}", file=sys.stderr)
+    print(f"waiting: {url}", file=sys.stderr)
+
+    try:
+        completed = subprocess.run(
+            [str(ARCH_SCRIPT), url],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        stderr = getattr(exc, "stderr", "") or ""
+        print(f"error: arch lookup {shim_name}: {stderr.strip()}", file=sys.stderr)
+        cache[url] = None
+        return None
+
+    arch = completed.stdout.strip() or None
+    print(f"complete: arch lookup {shim_name}: {arch}", file=sys.stderr)
+    cache[url] = arch
+    return arch
+
+
 def main():
     input_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("output.txt")
     output_path = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("shim_kernels.json")
+    links_path = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("links.txt")
 
     branch_cache = {}
     commit_cache = {}
+    arch_cache = {}
+    links = parse_links(links_path)
     result = {}
     skipped = []
     blank_manifest_branches = []
     missing_kernel_dates = []
+    missing_arches = []
 
     for shim_name, kernel_string in parse_output(input_path):
         kernel_version = parse_kernel_version(kernel_string)
@@ -200,7 +255,13 @@ def main():
         if branch and derived_manifest_branch == "":
             blank_manifest_branches.append((shim_name, branch))
 
+        arch = get_arch(shim_name, links.get(shim_name), arch_cache)
+
+        if not arch:
+            missing_arches.append(shim_name)
+
         result[shim_key(shim_name)] = {
+            "arch": arch,
             "branch": branch,
             "commit": full_commit,
             "date": kernel_date,
@@ -209,9 +270,7 @@ def main():
             "verstring": kernel_version,
         }
 
-    output_path.write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    output_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if skipped:
         print("Skipped kernels without embedded git commits:", file=sys.stderr)
@@ -219,9 +278,7 @@ def main():
             print(f"  {shim_name}: {kernel_version}", file=sys.stderr)
 
     if blank_manifest_branches:
-        print(
-            "Warning: branches without .B got blank manifest_branch:", file=sys.stderr
-        )
+        print("Warning: branches without .B got blank manifest_branch:", file=sys.stderr)
         for shim_name, branch in blank_manifest_branches:
             print(f"  {shim_name}: {branch}", file=sys.stderr)
 
@@ -229,6 +286,12 @@ def main():
         print("Warning: could not parse kernel build date:", file=sys.stderr)
         for shim_name, kernel_string in missing_kernel_dates:
             print(f"  {shim_name}: {kernel_string}", file=sys.stderr)
+
+    if missing_arches:
+        print("Warning: could not determine architecture:", file=sys.stderr)
+        for shim_name in missing_arches:
+            print(f"  {shim_name}", file=sys.stderr)
+
 
 
 if __name__ == "__main__":

@@ -1,0 +1,266 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest>
+  <remote name="cros" fetch="https://chromium.googlesource.com" review="https://chromium-review.googlesource.com" />
+  <remote name="chromium" alias="cros" fetch="https://chromium.googlesource.com/" />
+  <remote name="aosp" fetch="https://android.googlesource.com" review="https://android-review.googlesource.com" />
+  <default revision="refs/heads/factory-zork-13700.B" remote="cros" sync-j="8" />
+  <repo-hooks in-project="chromiumos/repohooks" enabled-list="pre-upload" />
+  <project path="src/repohooks" name="chromiumos/repohooks" groups="minilayout,firmware,buildtools,labtools,crosvm" revision="ff916c6f4e968b9b2141416720d8075463adaad8" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/kernel/upstream" name="chromiumos/third_party/kernel" revision="46a7c1e64cf1e7c62dba19055b2fdf63defb856c">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/config" name="chromiumos/config" groups="partner-config" revision="7207ab1873c52c547136b03239501d69538bb4e1" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/project_public" name="chromiumos/project" groups="partner-config" revision="35eacc1fe547f693493d2951a06541b01d8ccd20" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="docs" name="chromiumos/docs" groups="crosvm" revision="50613a0b89311cef306ff5ef9f3a939182b83e6c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra_virtualenv" name="chromiumos/infra_virtualenv" groups="minilayout,firmware,buildtools,chromeos-admin,labtools,sysmon,devserver" revision="bfae4bfc108dd981bf3887b45cee10395253fe1d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="chromite" name="chromiumos/chromite" revision="d40f9c7a04279738d61dd2baa244b9deebd6499e" groups="minilayout,firmware,buildtools,chromeos-admin,labtools,sysmon,devserver,crosvm" upstream="refs/heads/factory-zork-13700.B">
+    <copyfile src="AUTHORS" dest="AUTHORS" />
+    <copyfile src="LICENSE" dest="LICENSE" />
+  </project>
+  <project path="chromite/infra/proto" name="chromiumos/infra/proto" revision="a982799db6d3d9eb72bcb5a72f0e962d4d11de9d" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="infra/proto" name="chromiumos/infra/proto" revision="6bac870bb8777bdfbd98757e6343e73304fd4972" upstream="refs/heads/master">
+    <annotation name="branch-mode" value="tot" />
+  </project>
+  <project path="infra/ci_results_archiver" name="chromiumos/infra/ci_results_archiver" groups="chromeos-admin" revision="b98b360e3554c0d3c0948e16f69791b703851d7b" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra/go" name="chromiumos/infra/go" revision="ff0388d575d0053f0fc5599b5308f24b2b29fdd3" groups="chromeos-admin" upstream="refs/heads/master">
+    <annotation name="branch-mode" value="tot" />
+  </project>
+  <project path="infra/lucifer" name="chromiumos/infra/lucifer" revision="309fdc2b23d83e0d2d18ba0468e6ce6d4adffe49" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra/recipes" name="chromiumos/infra/recipes" revision="6c0e074a418d7d529dd1421ee4909c1b1a39c6f2" groups="chromeos-admin" upstream="refs/heads/master">
+    <annotation name="branch-mode" value="tot" />
+  </project>
+  <project path="infra/skylab_inventory" name="chromiumos/infra/skylab_inventory" revision="e08166cb985df23ddedb0c97afaf4948f57c0090" groups="chromeos-admin,labtools" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra/suite_scheduler" name="chromiumos/infra/suite_scheduler" revision="9fa21b069f111fdf39ea5927e71b8eec142fb026" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra/test_analyzer" name="chromiumos/infra/test_analyzer" revision="14119cc21c146544791fe387f64a4b809c4ea789" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="infra/tnull" name="chromiumos/infra/tnull" revision="cd73092111d0cc708e5957759bc75afb702fdd3c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="chromite/third_party/pyelftools" name="chromiumos/third_party/pyelftools" revision="0890b98431a9b2e637c18f719232d06a4e5c3cd8" groups="minilayout,firmware,buildtools" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="chromite/third_party/swarming.client" remote="chromium" name="infra/luci/client-py" revision="34b20305c7a69eb89e1abd5e2a94708db999f0a9" groups="buildtools,chromeos-admin,firmware,labtools,minilayout" />
+  <project path="src/platform/empty-project" name="chromiumos/infra/build/empty-project" revision="3a01873e59ec25ecb10d1b07ff9816e69f3bbfee" groups="minilayout,firmware">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/aosp/external/libchrome" name="aosp/platform/external/libchrome" revision="013ad467b861503efffea6495a1c7cef761f5e42" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/external/libutf" name="aosp/platform/external/libutf" revision="c17bb435be940edf1aff81469215bb6a071f3c38" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/external/minijail" remote="aosp" name="platform/external/minijail" revision="1081a94b63afd999b80af87dfc479075b9e3bdc4" groups="crosvm" />
+  <project path="src/aosp/frameworks/ml" name="aosp/platform/frameworks/ml" revision="ca937b5dd7fe354c288f354903654f85da548315" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/frameworks/native" name="aosp/platform/frameworks/native" revision="e9ef20b988f629406f6a8d7fe22ae5f006abdbd2" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/hardware/interfaces/neuralnetworks" name="aosp/platform/hardware/interfaces/neuralnetworks" revision="e5c1dfc419bec2f682a9c17a4f8d75cabd69f848" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/core/base" name="aosp/platform/system/core/base" revision="8cf6479cfd925657da51da04902a68dfe7e84632" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/core/libbacktrace" name="aosp/platform/system/core/libbacktrace" revision="d67ee5af5ee2790631aa4f7ca125d12c09840436" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/core/libcutils" name="aosp/platform/system/core/libcutils" revision="c1e30221aa92e7979cf0a0ee65914849db8b2dcb" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/core/liblog" name="aosp/platform/system/core/liblog" revision="9cca7081cb7d158034bffec841f227af52cca401" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/core/libutils" name="aosp/platform/system/core/libutils" revision="e2ccff249b3be3583ffb0e9be35db7be54715ec9" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/libbase" name="aosp/platform/system/libbase" revision="08495901b78c7c3d9a1a81e541897c2ec114fe34" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/libfmq" name="aosp/platform/system/libfmq" revision="f0356097d584b884e24b67c789b4800ec6895bd2" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/libhidl" name="aosp/platform/system/libhidl" revision="83caf7c58917b971de049e882ec9b23816f12ca1" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/libsync" name="aosp/platform/system/core/libsync" revision="98c7eda8f20c08b374b3c2e057c0f698213dd383" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/logging" name="aosp/platform/system/logging" revision="59f317632862d15b59278a0235eb901270c2889d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/aosp/system/update_engine" name="aosp/platform/system/update_engine" revision="7957c4aaf1efc56d93e2fe6cd5d2c6a238eb43f2" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/overlays" name="chromiumos/overlays/board-overlays" groups="minilayout,firmware" revision="a8895467113385a001361cd0fd408f39020b30db" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform2" name="chromiumos/platform2" revision="f8a7e9fbb8f7eaf0819af0edd179384bd9c0d9cb" groups="crosvm" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/experimental" name="chromiumos/platform/experimental" revision="2927fce20adf74b0c9a32a61e3edff894221f283" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/assets" name="chromiumos/platform/assets" revision="fc499a80d7eb7689a45328c4e660e731ce76fac0" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/audiotest" name="chromiumos/platform/audiotest" revision="254f8cbe7baba9e9263a23901e7cf33314ff00dd" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/bisect-kit" name="chromiumos/platform/bisect-kit" revision="95e77ff4eb99fc2d329b78d1ae4e34c39a267a42" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/bmpblk" name="chromiumos/platform/bmpblk" revision="0f71033ff4cb09b7e7de47c837f3b75292b34a80" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/btsocket" name="chromiumos/platform/btsocket" revision="e1cb3b9c86ec37b742be1b59ee973e0eea35d2e3" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/cbor" name="chromiumos/platform/cbor" revision="6ffaf0f4bc9506c53a50a8b90a0f44d08f62395b" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/cfm-device-monitor" name="chromiumos/platform/cfm-device-monitor" revision="0b5de52b2f1a9aacf75e77708a373d475d91224a" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/chameleon" name="chromiumos/platform/chameleon" revision="eda35750eed30c62b10f596c228bd06d76291d19" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/chromiumos-assets" name="chromiumos/platform/chromiumos-assets" revision="5037962d61e241aecbd1ba695cc984cd64a8fff7" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/cobble" name="chromiumos/platform/cobble" revision="4ab43f1f86b7099b8ad75cf9615ea1fa155bbd7d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/container-guest-tools" name="chromiumos/containers/cros-container-guest-tools" revision="ebca6be15b038625fa74b4035e231e732fc81bb9" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/cr50" name="chromiumos/platform/ec" revision="c89c2c8a9edac51aeece606f839b1e26cce0c4fe" groups="firmware" upstream="refs/heads/factory-zork-13700.B-cr50_stab" />
+  <project path="src/platform/crostestutils" name="chromiumos/platform/crostestutils" groups="minilayout,firmware,buildtools" revision="7666ad6d68f381a9de17d682c01803ca2f1c985d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/crosvm" name="chromiumos/platform/crosvm" groups="crosvm" revision="43c0add2b7d4b1a806aee00aa3a9f20948484bc0" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/depthcharge" name="chromiumos/platform/depthcharge" groups="firmware" revision="9faf635b5d717eba40710006eb5bcf0dffc6b1aa" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/dev" name="chromiumos/platform/dev-util" groups="minilayout,firmware,buildtools,devserver" revision="24bbe2ff599d31dd827a29b034f9a0e01e27d05d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/drm-tests" name="chromiumos/platform/drm-tests" revision="032a955025009c7cf7726a87b67ec544a8efb46c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/ec" name="chromiumos/platform/ec" groups="firmware" revision="5596d7ffd5ceea29b0d1cb6f5991a6c44f4d75d3" upstream="refs/heads/factory-zork-13700.B-main" />
+  <project path="src/platform/zephyr-chrome" name="chromiumos/platform/zephyr-chrome" revision="e1b406fa5bf79d3c56771ff2e9a793e34e8a49c4" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/factory" name="chromiumos/platform/factory" revision="3d367bc8da12ea697f656b7cbef796352ae16821" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/factory_installer" name="chromiumos/platform/factory_installer" revision="96fb9ae095432d8a5c78a8782faf11c74b9a2d18" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/firmware" name="chromiumos/platform/firmware" groups="firmware" revision="b4185213e5b7376dbcccd6561ce01b74ed68fa26" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/frecon" name="chromiumos/platform/frecon" revision="93af352f622ac3302a128a36576636d97e1ec217" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/gestures" name="chromiumos/platform/gestures" revision="e496caa035b379836c447b2b85bd4b05b17fb233" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/glbench" name="chromiumos/platform/glbench" revision="18b446bcdc84aaa27c8eadd4e0b909fc9dd0c4af" upstream="refs/heads/factory-zork-13700.B-main" />
+  <project path="src/platform/glbench-debian" name="chromiumos/platform/glbench" revision="bc4b2c91f8d51ec636dc5f8c6feeec607412b30a" groups="notdefault,crostini" upstream="refs/heads/factory-zork-13700.B-debian" />
+  <project path="src/platform/go-seccomp" name="chromiumos/platform/go-seccomp" revision="9f7e7fb007ebfb3070e878526876a039b6add840" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/graphics" name="chromiumos/platform/graphics" revision="c742a876c331d74ba271a5e80a1cbfeb3df0c6e3" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/graphyte" name="chromiumos/graphyte" revision="f661990d0379f1030bdaa93c573ef4a50e9c6e66" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/initramfs" name="chromiumos/platform/initramfs" revision="10675bc176ae6386e30d7e4a18720c241ab02acc" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/inputcontrol" name="chromiumos/platform/inputcontrol" revision="6c9fd34b4a6231efc189c530e2f05d908b55185e" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/jabra_vold" name="chromiumos/platform/jabra_vold" revision="233d517d2904912b207d273794b0ec5343e48010" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/libevdev" name="chromiumos/platform/libevdev" revision="58e091cd2132dff2283affacba17175964fa45d6" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/libva-fake-driver" name="chromiumos/platform/libva-fake-driver" revision="7754dd6e00355bb0d7bb5f597b482b6d5ff5cab5" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/lithium" name="chromiumos/platform/lithium" groups="firmware" revision="1b54b0fa69bb183ed19945a79b72bc17145eafe4" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/microbenchmarks" name="chromiumos/platform/microbenchmarks" revision="a3c495a9f5657c3778e5179d1c1ba073ad26020b" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/minigbm" name="chromiumos/platform/minigbm" revision="142dd9c4949c07a323b8d55813d208d17d7a35af" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/moblab" name="chromiumos/platform/moblab" groups="notdefault,moblab" revision="a14cbff8cc653f0aabd5af0a9f8164083f5c8d74" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/mosys" name="chromiumos/platform/mosys" revision="358a7126097e7e6ddb6d2ead7f880fc3e6ded754" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/mttools" name="chromiumos/platform/mttools" revision="44b2e16939185c9a3ecca057eeccc2f4c47a6481" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/release-firmware/fpmcu-bloonchipper" name="chromiumos/platform/ec" revision="197506c10838f9fad2cf9f74dd11e5ddac4cb2cc" groups="firmware">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/platform/release-firmware/fpmcu-dartmonkey" name="chromiumos/platform/ec" revision="abdb493fdaf8e9a0fb9b3117bc6d085faec961b2" groups="firmware">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/platform/release-firmware/fpmcu-nami" name="chromiumos/platform/ec" revision="abdb493fdaf8e9a0fb9b3117bc6d085faec961b2" groups="firmware">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/platform/release-firmware/fpmcu-nocturne" name="chromiumos/platform/ec" revision="abdb493fdaf8e9a0fb9b3117bc6d085faec961b2" groups="firmware">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/platform/tast" name="chromiumos/platform/tast" revision="e5ade15ad42adea997ec462263dde8e43b1da9da" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/tast-tests" name="chromiumos/platform/tast-tests" revision="c181949c5ad8561d472579655c61fed27fce0841" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/tast-tests/src/chromiumos/tast/remote/firmware/data/fw-testing-configs" name="chromiumos/platform/fw-testing-configs" revision="b42990c00a476a1ae48e6364bded4dca3f30e1bf" groups="buildtools,labtools,devserver,firmware" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/platform/tremplin" name="chromiumos/platform/tremplin" revision="067467e5391d1233883c93714aab3d2730628ce1" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/touch_updater" name="chromiumos/platform/touch_updater" revision="e85987df2e82100583c6dae5a3314e5a793c5979" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/touch_firmware_test" name="chromiumos/platform/touch_firmware_test" revision="ac7cbcdcf6596b06484d39c891d820c65c69736d" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/touchpad-tests" name="chromiumos/platform/touchpad-tests" revision="d289d9fdb0aceb7c6f753806871f68d19211d9af" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/tpm_lite" name="chromiumos/platform/tpm_lite" revision="dd6ae9f3a223c0a8a89a2e4c10600f7700354a53" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/uboot-env" name="chromiumos/platform/uboot-env" revision="5ad506f38e25df5361f1ec7892e9b4f201590a64" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/usi-test" name="chromiumos/platform/usi-test" revision="ca7b4b66c18c97e1d7e21b36a9c76239ea0530ef" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/vboot_reference" name="chromiumos/platform/vboot_reference" revision="506d9df62d10ad0fde2d8d96b25b194d749262ff" groups="firmware,buildtools" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/vkbench" name="chromiumos/platform/vkbench" revision="77a3bbb4f1b187e1a405a2604786a9b65aa8fa5d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/vpd" name="chromiumos/platform/vpd" revision="0ccc467d8a29eaab9e7d84de0a673a3e93fddb47" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/webplot" name="chromiumos/platform/webplot" revision="bbd5ea22ef9f8e109e363b26958d9a2fc8921f0f" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/platform/xorg-conf" name="chromiumos/platform/xorg-conf" revision="5903b0faae3e2935c7e15a944d7d9323e50a8b02" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/scripts" name="chromiumos/platform/crosutils" groups="minilayout,firmware,buildtools,labtools" revision="a263b4da2ea466edb7a13f189d8e8f768501b44f" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/adhd" name="chromiumos/third_party/adhd" groups="crosvm" revision="c162b8fcc1bd18a98ccd40ad4168ccc44dad2a4a" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/arm-trusted-firmware" name="chromiumos/third_party/arm-trusted-firmware" revision="943aff0c16434d558d3e1f5744d6119b49970504" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/apitrace" name="chromiumos/third_party/apitrace" revision="34921b26ab9eb6b05bdc1ea57c31acaaaac99c12" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/third_party/apitrace-debian" name="chromiumos/third_party/apitrace" revision="989c29adcfdbc48ee95fe41475bc667a5c77292e" groups="notdefault,crostini" upstream="refs/heads/factory-zork-13700.B-debian" />
+  <project path="src/third_party/atheros" name="chromiumos/third_party/atheros" revision="0c04859d8d41e007399cecd2cb33fe0ccd756ba8" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/atrusctl" name="chromiumos/third_party/atrusctl" revision="c50a9b98e7025a59f10f7d1d9f844dc48dd05645" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/autotest/files" name="chromiumos/third_party/autotest" revision="5d6cb823cad26c7a0d81341d5b51fa96a4e47f07" groups="buildtools,labtools,devserver" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/autotest/files/server/cros/faft/fw-testing-configs" name="chromiumos/platform/fw-testing-configs" revision="b42990c00a476a1ae48e6364bded4dca3f30e1bf" groups="buildtools,labtools,devserver,firmware" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/third_party/aver-updater" name="chromiumos/third_party/aver-updater" revision="6e643d64f634f83f3ba7233f4fb4869e38a306e5" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/fastrpc" name="chromiumos/third_party/fastrpc" revision="c2d1cdc0fb781ee673077c5d4b243eb239c73bb5" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libiio" name="chromiumos/third_party/libiio" revision="213eca340c157b96232242da15539e12efb2d5c9" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/bluez/current" name="chromiumos/third_party/bluez" revision="4f05b757b3375c71796a926f99d3a42baedd1754" upstream="refs/heads/factory-zork-13700.B-chromeos-5.54" />
+  <project path="src/third_party/bluez/next" name="chromiumos/third_party/bluez" revision="4f05b757b3375c71796a926f99d3a42baedd1754" upstream="refs/heads/factory-zork-13700.B-chromeos-5.54" />
+  <project path="src/third_party/bluez/upstream" name="chromiumos/third_party/bluez" revision="b31e509eaf7603126a2d0f10779e267af34f6e88" upstream="refs/heads/factory-zork-13700.B-upstream-master" />
+  <project path="src/third_party/bootstub" name="chromiumos/third_party/bootstub" groups="firmware" revision="076cb8e624d2f9d8ab75fc07f614e3c1288e0b2e" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/breakpad" name="chromiumos/platform/google-breakpad" revision="78f7ae495bc147e97a58e8158072fd35fdd99419" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/breakpad/src/third_party/lss" name="linux-syscall-support" revision="fd00dbbd0c06a309c657d89e9430143b179ff6db" />
+  <project path="src/third_party/cbootimage" name="chromiumos/third_party/cbootimage" revision="b7d5b2d6a6dd05874d86ee900ff441d261f9034c" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/chromiumos-overlay" name="chromiumos/overlays/chromiumos-overlay" groups="minilayout,firmware,labtools" sync-c="true" revision="fadd8ca3ee37515517de075d747fe32c56e08fff" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/coreboot" name="chromiumos/third_party/coreboot" revision="cad659cda763f38d515b6908454723c199baa466" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/coreboot/3rdparty/qc_blobs" name="chromiumos/third_party/coreboot/qc_blobs" revision="45b6c8618b729c1998606d605fc854f6ea7a5772" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/coreboot/3rdparty/amd_blobs" name="chromiumos/third_party/coreboot/amd_blobs" revision="539d31ab9ea89084fa5edf7cc9ac3122786d5454" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/coreboot/3rdparty/blobs" name="chromiumos/third_party/coreboot/blobs" revision="9082f7582d7d978ab29fc542f58de163ae065d07" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/coreboot/3rdparty/intel-microcode" name="chromiumos/third_party/coreboot/intel-microcode" revision="ee319ae7bc59e88b60142f40a9ec1b46656de4db" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/cros-adapta" name="chromiumos/third_party/cros-adapta" revision="eb6d8c1832b9181926df107faf41a80887fd982c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/cryptoc" name="chromiumos/third_party/cryptoc" groups="firmware" revision="3830fffbc5c5205bb8fb1b9f366fe44559923592" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/cups" name="chromiumos/third_party/cups" revision="2eaab6586f382919569464558842f8aef4f6f185" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/daisydog" name="chromiumos/third_party/daisydog" revision="389594f6890d0403ff2e76e6dbc5cd75350a8697" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/eclass-overlay" name="chromiumos/overlays/eclass-overlay" groups="minilayout,firmware,labtools" revision="cb88069b8d321a23c258426f1d618abb5f0b4d83" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/edk2" name="chromiumos/third_party/edk2" revision="282203eb87cd384171690356a0771f1e09aa2c68" groups="firmware" upstream="refs/heads/factory-zork-13700.B-chromeos-2017.08" />
+  <project path="src/third_party/em100" name="chromiumos/third_party/em100" revision="8db88b96db1eec54ab8405e1a0362071bd406996" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/flashmap" name="chromiumos/third_party/flashmap" revision="2f7b2e16f588dde75a0c9c28175f16b8cb9e11dc" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/flashrom" name="chromiumos/third_party/flashrom" revision="2eff959841ebfd0aefe8b0765d9cf8bc0261ae14" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/fsp/cml/edk2/branch1" name="chromiumos/third_party/edk2" revision="264551f027e80cd73a4554b431043ff29c6685a8" groups="firmware" upstream="refs/heads/factory-zork-13700.B-chromeos-cml-branch1" />
+  <project path="src/third_party/fsp/cnl/edk2" name="chromiumos/third_party/edk2" revision="1d24ff60d457f2e8c0457577f3fe8163164dcd99" groups="firmware" upstream="refs/heads/factory-zork-13700.B-chromeos-cnl" />
+  <project path="src/third_party/fsp/glk/edk2" name="chromiumos/third_party/edk2" revision="ec95ee8c2d55a69b4b5e8b681a1e246dfa4cc9ba" groups="firmware" upstream="refs/heads/factory-zork-13700.B-chromeos-glk" />
+  <project path="src/third_party/fsp/icl/edk2" name="chromiumos/third_party/edk2" revision="a5d08a5efcfbddf9b668c945213d806b353ef887" groups="firmware" upstream="refs/heads/factory-zork-13700.B-chromeos-icl" />
+  <project path="src/third_party/fwupd" name="chromiumos/third_party/fwupd" revision="37a9014743c9ca760b20c66b31ce3670a727694e" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/hdctools" name="chromiumos/third_party/hdctools" groups="labtools" revision="28cf74fc6d0140cc8464f51d09fe3dbf7a8a20e7" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/huddly-updater" name="chromiumos/third_party/huddly-updater" revision="8622a0d971b16620ca2e4e35dc44a4715a6993f4" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/igt-gpu-tools" name="chromiumos/third_party/igt-gpu-tools" revision="53e8c878a6fb5708e63c99403691e8960b86ea9c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/intel-wifi-fw-dump" name="chromiumos/third_party/intel-wifi-fw-dump" revision="1cefbe488468b03cf411895d78fe872445a039c0" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/kernel/v3.8" name="chromiumos/third_party/kernel" revision="278fb8920fdf9a2c896287e3f5b721c65504e5c9" upstream="refs/heads/factory-zork-13700.B-chromeos-3.8" />
+  <project path="src/third_party/kernel/v3.10" name="chromiumos/third_party/kernel" revision="8cf05d5bb96ff832f9d258726a3a49f8bc6075e2" upstream="refs/heads/factory-zork-13700.B-chromeos-3.10" />
+  <project path="src/third_party/kernel/v3.14" name="chromiumos/third_party/kernel" revision="808653487533bc82cfaedfe92e6ec099a0c8d869" upstream="refs/heads/factory-zork-13700.B-chromeos-3.14" />
+  <project path="src/third_party/kernel/v3.18" name="chromiumos/third_party/kernel" revision="598ac587708e63d3abba3566b05f8aabf48628f2" upstream="refs/heads/factory-zork-13700.B-chromeos-3.18" />
+  <project path="src/third_party/kernel/v4.4" name="chromiumos/third_party/kernel" revision="2b8e68d6949affb287f53ecb93983e71cbee2e9a" upstream="refs/heads/factory-zork-13700.B-chromeos-4.4" />
+  <project path="src/third_party/kernel/v4.14" name="chromiumos/third_party/kernel" revision="41199c118ebb5dedf74d6fd82eb27b752db1f0c0" upstream="refs/heads/factory-zork-13700.B-chromeos-4.14" />
+  <project path="src/third_party/kernel/v4.14-gw" name="chromiumos/third_party/kernel" revision="9ffdd0cdc593bc55097223f0e370ef2c4a98b7e1" upstream="refs/heads/factory-zork-13700.B-chromeos-4.14-gw" />
+  <project path="src/third_party/kernel/v4.19" name="chromiumos/third_party/kernel" revision="97dd7ce78d2a2b09712ddb3629f2216785c01fa7" upstream="refs/heads/factory-zork-13700.B-chromeos-4.19" />
+  <project path="src/third_party/kernel/v4.19-ht" name="chromiumos/third_party/kernel" revision="32c067a0e895f8d2e65c56ef4c43da87f00394dd" upstream="refs/heads/factory-zork-13700.B-chromeos-4.19-ht" />
+  <project path="src/third_party/kernel/v4.19-lakitu" name="chromiumos/third_party/kernel" revision="213628d0affd8a1c62d33d0bf8ebe6ce523026f9" upstream="refs/heads/factory-zork-13700.B-chromeos-4.19-lakitu" />
+  <project path="src/third_party/kernel/v4.19-manatee" name="chromiumos/third_party/kernel" revision="7a693e957167215fab90a62bdc418cc2ab921074" upstream="refs/heads/factory-zork-13700.B-chromeos-4.19-manatee" />
+  <project path="src/third_party/kernel/v5.4" name="chromiumos/third_party/kernel" revision="ee65150f6154c101ed7a1409ffbbca87e85afda4" upstream="refs/heads/factory-zork-13700.B-chromeos-5.4" />
+  <project path="src/third_party/kernel/v5.4-manatee" name="chromiumos/third_party/kernel" revision="0e840e6ba2c1ff4b87c9749c6c94c0c3a084d819" upstream="refs/heads/factory-zork-13700.B-chromeos-5.4-manatee" />
+  <project path="src/third_party/kernel/v5.4-arcvm" name="chromiumos/third_party/kernel" revision="138691f83ff17313cf69b95feab903c731401a49" upstream="refs/heads/factory-zork-13700.B-chromeos-5.4-arcvm" />
+  <project path="src/third_party/kernel/next" name="chromiumos/third_party/kernel-next" revision="cbe9dac379047730e39c7e570eddd27124b0d2dc" groups="notdefault,kernel-next" upstream="refs/heads/master">
+    <annotation name="branch-mode" value="tot" />
+  </project>
+  <project path="src/third_party/kernel/v5.10" name="chromiumos/third_party/kernel" revision="f70a58133a98204477f11f90fda43607d2ee2f18" upstream="refs/heads/factory-zork-13700.B-chromeos-5.10" />
+  <project path="src/third_party/khronos" name="chromiumos/third_party/khronos" revision="4a356c345ed897adfe2936ae2e6119a46bcd43b8" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/lexmark-fax-pnh" name="chromiumos/third_party/lexmark-fax-pnh" revision="f131d8f851366e6a2f8e8fa8f3042285d021d6c6" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libapps" name="apps/libapps" revision="71452719967c3930a4cf5b15335e2bc42b7206ae">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/third_party/libcamera" name="chromiumos/third_party/libcamera" revision="0e6cd15b063399e83a5a964f9f311db5042c27fa" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libdrm" name="chromiumos/third_party/libdrm" revision="728dfa9dbeeb013e5a26c24f4372a16eace99c5e" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/third_party/libdrm-debian" name="chromiumos/third_party/libdrm" revision="b32233490540efbb6dfc202a972f3b71ac0d80c9" groups="notdefault,crostini" upstream="refs/heads/factory-zork-13700.B-debian" />
+  <project path="src/third_party/libmbim" name="chromiumos/third_party/libmbim" revision="da22bc16612f0dbc6f86ba2fe36777e4075110f8" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libqmi" name="chromiumos/third_party/libqmi" revision="072abd58da99c00b79dbf7e4642fa19fb791aed9" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libqrtr" name="chromiumos/third_party/libqrtr" revision="ba87335b33afcc0c1e0860ed41d0a98abc804184" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libsigrok" name="chromiumos/third_party/libsigrok" revision="199fe31115c76231746f5953271795d58679561c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libsigrokdecode" name="chromiumos/third_party/libsigrokdecode" revision="3279c2825684c7009775b731d0a9e37815778282" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libtextclassifier" name="chromiumos/third_party/libtextclassifier" revision="4c965f1c12b3c7a37f6126cef737a8fe33f4677c" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/libv4lplugins" name="chromiumos/third_party/libv4lplugins" revision="679c8ed2cda9048369264127d210a0c3eb64f500" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/linux-firmware" name="chromiumos/third_party/linux-firmware" revision="2e4bb2f09ad1038da133181df4e8cdbe4dbe74fa" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/logitech-updater" name="chromiumos/third_party/logitech-updater" revision="1d477d90d9b7b9308dbe57877b0f896a5034af1b" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/marvell" name="chromiumos/third_party/marvell" revision="854d5b47fe714bbf42dfb495b9af5f3893ca5530" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/mesa" name="chromiumos/third_party/mesa" revision="8bb001313bf02ad1254a8db197702dc3eb778a30" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/third_party/mesa-amd" name="chromiumos/third_party/mesa" revision="2fa8f6edee78cdb1d4fb174072b234e5cd57c383" upstream="refs/heads/factory-zork-13700.B-chromeos-amd" />
+  <project path="src/third_party/mesa-debian" name="chromiumos/third_party/mesa" revision="c36b89b82bcd270e1f9ee7d0824c9e265a39e95b" upstream="refs/heads/factory-zork-13700.B-debian" />
+  <project path="src/third_party/mesa-freedreno" name="chromiumos/third_party/mesa" revision="88061634c9f65f4c9496c59e446acf71b862da17" upstream="refs/heads/factory-zork-13700.B-chromeos-freedreno" />
+  <project path="src/third_party/mesa-iris" name="chromiumos/third_party/mesa" revision="08c0cc5028afa38522762872176f8f424cbc8d59" upstream="refs/heads/factory-zork-13700.B-chromeos-iris" />
+  <project path="src/third_party/mesa-img" name="chromiumos/third_party/mesa" revision="129178893b2260df22db96327c5ca9c2ce7db046" upstream="refs/heads/factory-zork-13700.B-mesa-img" />
+  <project path="src/third_party/mimo-updater" name="chromiumos/third_party/mimo-updater" revision="fb448bbd2986c743f3c37dbc784ae972e24b1a23" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/modp_b64" name="aosp/platform/external/modp_b64" revision="467734f4870d3ab23968f5ebdd461f6112e4103b" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/mmc-utils" name="chromiumos/third_party/mmc-utils" revision="7ddcb23be97fb20a31ffd7612355a3ba54e5eaf2" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/modemmanager-next" name="chromiumos/third_party/modemmanager-next" revision="3eba6678dfe0d7b35f128bb58b63e71d1a3a64d4" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/novatek-tcon-fw-update-tool" name="chromiumos/third_party/novatek-tcon-fw-update-tool" revision="a78b7b0ba128471af835e44dc97698d39fd89bbf" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/optofidelity_chrome_touch_client" name="chromiumos/third_party/optofidelity_chrome_touch_client" groups="notdefault,touch-firmware-tests" revision="b4285088873d2bbe65bd66d425562b527aea73a1" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/optofidelity_TPPT" name="chromiumos/third_party/optofidelity_TPPT" groups="notdefault,touch-firmware-tests" revision="19dd14caaa6fbd05e1e92e1c9c73ab1c8ac53ded" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/optofidelity_TPPT_analysis" name="chromiumos/third_party/optofidelity_TPPT_analysis" groups="notdefault,touch-firmware-tests" revision="9027def99557ef0e53bf043ad1f7072eacc63343" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/poly-updater" name="chromiumos/third_party/poly-updater" revision="87ad2edeea039892515f68c948bc2b8f94999553" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/portage-stable" name="chromiumos/overlays/portage-stable" groups="minilayout,firmware,labtools" revision="293900a4487015d0eb480ad3350bf51227c80259" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/portage_tool" name="chromiumos/third_party/portage_tool" revision="608edc2b3da1b31929109f9f6f64cf0b6a112c0a" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/qemu" name="chromiumos/third_party/qemu" revision="fdd76fecdde1ad444ff4deb7f1c4f7e4a1ef97d6" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/rootdev" name="chromiumos/third_party/rootdev" revision="b2f37be7c25bc83b76f1b7063a4ef38b824dc4ef" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/seabios" name="chromiumos/third_party/seabios" revision="27b56c6e94fe37e9308392fefd25ba641d8be496" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/sigrok-cli" name="chromiumos/third_party/libsigrok-cli" revision="c9edfa218e5a5972531b6f4a3ece8d33a44ae1b5" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/sis-updater" name="chromiumos/third_party/sis-updater" revision="237ad18a293565c92acfbb1f9170bab7714eef35" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/sound-open-firmware" name="chromiumos/third_party/sound-open-firmware" revision="35691bd4813b901c78ab938a4ec8bcc7fcb7f35f" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/sysbios" name="chromiumos/third_party/sysbios" revision="33e1db34b8162de72a5e9bbbc44e6bce38978396" groups="firmware" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/tlsdate" name="chromiumos/third_party/tlsdate" revision="1d52bb98be21fb4773d13be398469570e4b3ba70" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/toolchain-utils" name="chromiumos/third_party/toolchain-utils" groups="minilayout" revision="d82842027768f07690a2ace2b6b387e929a61bfd" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/tpm" name="chromiumos/platform/tpm" groups="firmware" revision="8afebd60c77201ab9eac6e049e4576ed26c6d600" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/tpm2" name="chromiumos/third_party/tpm2" groups="firmware" revision="069cb5acb1d4a8a001404dfecdfab465de639ad1" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/trousers" name="chromiumos/third_party/trousers" revision="e72db95c4e3ed7e2306c22511fb54a8b014f6ed0" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/u-boot/files" name="chromiumos/third_party/u-boot" revision="bc1199918e73f3f810b2eeb5dc38e71a5914772a" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/upstart" name="chromiumos/third_party/upstart" revision="0dda6d8f285760b12fb2696e9f7b8975702ec5cb" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/virglrenderer" name="chromiumos/third_party/virglrenderer" revision="4455b3fd7a10d7fb465dd4e9ee423dd30c6a48a8" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/webrtc-apm" name="chromiumos/third_party/webrtc-apm" revision="1a11b8a91619e22d988b853cba06713ccb98e2eb" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/wpa_supplicant" name="chromiumos/third_party/hostap" revision="743c52e4f2ef77ccc765c6847f68d8fd857c4b2b" upstream="refs/heads/factory-zork-13700.B-master" />
+  <project path="src/third_party/Wi-FiTestSuite-Linux-DUT" name="chromiumos/third_party/Wi-FiTestSuite-Linux-DUT" revision="afe5b18c1b33f03169779851369c8c4ab0bb941d" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/wpa_supplicant-2.9" name="chromiumos/third_party/hostap" revision="b33e9035721e89c5c8dd153b7353202e4544ba62" upstream="refs/heads/factory-zork-13700.B-wpa_supplicant-2.9" />
+  <project path="src/third_party/virtual-usb-printer" name="chromiumos/third_party/virtual-usb-printer" revision="b83f5b06c307bf2ee63146c31bf182fc3bf06350" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/xfstests" name="external/git.kernel.org/fs/xfs/xfstests-dev" revision="0ad1c034838d9c5fc0830a1d780d857c47305cec" />
+  <project path="src/third_party/shellcheck" name="chromiumos/third_party/shellcheck" revision="9c62073a12e86ae1e69b0861f6c2e037aaef0727" upstream="refs/heads/factory-zork-13700.B" />
+  <project path="src/third_party/zephyr/main/v2.3" name="chromiumos/third_party/zephyr" revision="3d45bbfa2d7a20159cc65eefe8be697f3c5ef4f2" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.3" />
+  <project path="src/third_party/zephyr/main/v2.4" name="chromiumos/third_party/zephyr" revision="ec000d14b72e24c95a99fe2b6da56682babb96d0" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.4" />
+  <project path="src/third_party/zephyr/cmsis/v2.3" name="chromiumos/third_party/zephyr/cmsis" revision="542b2296e6d515b265e25c6b7208e8fea3014f90" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.3" />
+  <project path="src/third_party/zephyr/cmsis/v2.4" name="chromiumos/third_party/zephyr/cmsis" revision="542b2296e6d515b265e25c6b7208e8fea3014f90" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.4" />
+  <project path="src/third_party/zephyr/hal_stm32/v2.3" name="chromiumos/third_party/zephyr/hal_stm32" revision="d1bc80d021f4ebc31f6e8b36f14b738cc26c7b03" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.3" />
+  <project path="src/third_party/zephyr/hal_stm32/v2.4" name="chromiumos/third_party/zephyr/hal_stm32" revision="cea57f86d3ade46c0b99dab32b2ac63435ed0693" groups="firmware,zephyr" upstream="refs/heads/factory-zork-13700.B-chromeos-v2.4" />
+  <project path="src/weave/libweave" name="weave/libweave" revision="9060831133ffb21d26641018be667b36a449b86a">
+    <annotation name="branch-mode" value="pin" />
+  </project>
+  <project path="src/chromium/depot_tools" remote="chromium" name="chromium/tools/depot_tools" revision="fd5c198347e13bdb96f6685fdab451c1183e21ff" groups="minilayout,firmware,buildtools,labtools" />
+  <project path="src/chromium/src/buildtools" remote="chromium" name="chromium/src/buildtools" revision="2277272f7a7978c48f1b2c50d41af83485552235" groups="minilayout,buildtools,labtools" />
+  <project path="src/chromium/src/buildtools/clang_format/script" remote="chromium" name="chromium/llvm-project/cfe/tools/clang-format" revision="bb994c6f067340c1135eb43eed84f4b33cfa7397" groups="minilayout,buildtools,labtools" />
+  <project path="src/chromium/src/third_party/Python-Markdown" remote="chromium" name="chromium/src/third_party/Python-Markdown" revision="2bb7b23b6398f9e79bc2fa8c6bc64a3cf1613ebf" />
+  <project path="src/chromium/src/tools/md_browser" remote="chromium" name="chromium/src/tools/md_browser" revision="60141af3603925d99bf3fb22fdfca138416339b1" />
+  <project path="src/aosp/external/bsdiff" remote="aosp" name="platform/external/bsdiff" revision="0009ac8eeddfd5afd133627cf31d514239f9c0ae" />
+  <project path="src/aosp/toolchain/binutils" remote="aosp" name="toolchain/binutils" revision="cce69c1b1bfc46de5e1cdd4923f87215c0edb884" />
+  <project path="src/aosp/toolchain/gcc" remote="aosp" name="toolchain/gcc" revision="ac6128e0a17a52f011797f33ac3e7d6273a9368d" />
+  <project path="src/aosp/external/puffin" remote="aosp" name="platform/external/puffin" revision="523884305f84932508d476a1827a1ddce5bc8c3e" />
+  <project path="src/aosp/system/keymaster" remote="aosp" name="platform/system/keymaster" revision="49dfc58d6c4c66f5d0b0d06f0161da4e602a1293" />
+  <project path="manifest" name="chromiumos/manifest" revision="1be7e235183117eaf979f411381005e4206deab4" upstream="refs/heads/factory-zork-13700.B" />
+</manifest>
