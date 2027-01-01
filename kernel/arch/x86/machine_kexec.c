@@ -38,6 +38,18 @@
 #include "kexec.h"
 #include "kexec_compat.h"
 
+#if defined(__x86_64__)
+extern unsigned char relocate_kernel[];
+extern const unsigned long kexec_control_code_size;
+#else
+/* Provided by arch-specific relocate stub. */
+extern unsigned long relocate_kernel(unsigned long indirection_page,
+			     unsigned long control_page,
+			     unsigned long start_address,
+			     unsigned int has_pae,
+			     unsigned int preserve_context);
+#endif
+
 typedef int (*kernel_ident_mapping_init_t)(struct x86_mapping_info *info,
 						   pgd_t *pgd_page,
 						   unsigned long pstart,
@@ -170,6 +182,13 @@ static void *alloc_pgt_page(void *data)
 
 	return p;
 }
+
+#if defined(__x86_64__)
+static inline void *kexec_control_page(struct kimage *image)
+{
+	return page_address(image->control_code_page) + PAGE_SIZE;
+}
+#endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 static int map_system_ram_resource(struct x86_mapping_info *info, pgd_t *pgd,
@@ -330,7 +349,7 @@ void machine_kexec(struct kimage *image)
 		disable_io_apic_ptr();
 #endif
 
-	control_page = page_address(image->control_code_page) + PAGE_SIZE;
+	control_page = kexec_control_page(image);
 	memcpy(control_page, relocate_kernel, KEXEC_CONTROL_CODE_MAX_SIZE);
 
 	page_list[PA_CONTROL_PAGE] = virt_to_phys(control_page);
@@ -343,14 +362,16 @@ void machine_kexec(struct kimage *image)
 	set_gdt(phys_to_virt(0), 0);
 	set_idt(phys_to_virt(0), 0);
 
-	image->start = relocate_kernel((unsigned long)image->head,
-				       (unsigned long)page_list,
-				       image->start,
-				       image->preserve_context
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
-				       , kexec_x86_sme_active()
-#endif
-				       );
+	{
+		unsigned long (*relocate)(unsigned long, unsigned long, unsigned long,
+					  unsigned int, unsigned int) =
+			(typeof(relocate))control_page;
+		image->start = relocate((unsigned long)image->head,
+					(unsigned long)page_list,
+					image->start,
+					image->preserve_context ? 1 : 0,
+					kexec_x86_sme_active() ? 1 : 0);
+	}
 
 #ifdef CONFIG_KEXEC_JUMP
 	if (image->preserve_context)
@@ -362,18 +383,21 @@ void machine_kexec(struct kimage *image)
 #endif
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 int arch_kexec_post_alloc_pages(void *vaddr, unsigned int pages, gfp_t gfp)
 {
-	if (!kexec_x86_sme_active())
-		return 0;
-
-	return set_memory_decrypted((unsigned long)vaddr, pages);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
+	if (kexec_x86_sme_active())
+		return set_memory_decrypted((unsigned long)vaddr, pages);
+#endif
+	(void)vaddr; (void)pages; (void)gfp;
+	return 0;
 }
 
 void arch_kexec_pre_free_pages(void *vaddr, unsigned int pages)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 	if (kexec_x86_sme_active())
 		set_memory_encrypted((unsigned long)vaddr, pages);
-}
 #endif
+	(void)vaddr; (void)pages;
+}

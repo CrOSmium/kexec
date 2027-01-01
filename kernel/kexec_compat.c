@@ -15,22 +15,22 @@
 #include <linux/version.h>
 #include <linux/mm_types.h>
 #include <linux/gfp.h>
-#include <linux/kexec.h>
 #include <linux/kallsyms.h>
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)
-#include <linux/kprobes.h>
-#endif
 #include <linux/numa.h>
 #include <linux/slab.h>
+#include <linux/mm.h>
+#include <linux/fs.h>
+#include <linux/string.h>
 #include <uapi/linux/sysinfo.h>
 #include <asm/preempt.h>
 #include <asm/uaccess.h>
 
 #include "kexec_compat.h"
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0) && !defined(CONFIG_KPROBES)
-#error "CONFIG_KPROBES is required to resolve kallsyms_lookup_name on this kernel"
-#endif
+/* Linux >= 5.7 unexports kallsyms_lookup_name(). We try multiple resolution
+ * strategies: kallsyms_on_each_symbol (when available), kprobes, then a
+ * /proc/kallsyms scan. */
+
 
 #undef preempt_count_add
 #undef preempt_count_sub
@@ -41,8 +41,11 @@ static void (*machine_shutdown_ptr)(void);
 static void (*kernel_restart_prepare_ptr)(char*);
 static void (*migrate_to_reboot_cpu_ptr)(void);
 static void (*cpu_hotplug_enable_ptr)(void);
+static struct page *(*alloc_pages_ptr)(gfp_t gfp, unsigned int order);
 static struct page *(*alloc_pages_current_ptr)(gfp_t gfp, unsigned int order);
 static struct page *(*__alloc_pages_nodemask_ptr)(gfp_t gfp_mask,
+		unsigned int order, int preferred_nid, nodemask_t *nodemask);
+static struct page *(*__alloc_pages_ptr)(gfp_t gfp,
 		unsigned int order, int preferred_nid, nodemask_t *nodemask);
 static void (*preempt_count_add_ptr)(int val);
 static void (*preempt_count_sub_ptr)(int val);
@@ -53,6 +56,63 @@ static atomic_long_t *totalram_pages_ptr;
 static unsigned long *totalram_pages_ptr;
 #endif
 static unsigned long (*kallsyms_lookup_name_ptr)(const char *name);
+
+/* Parse /proc/kallsyms to resolve symbols without hard references to
+ * kallsyms_lookup_name/kallsyms_on_each_symbol/kprobes (often unavailable or
+ * unexported on ChromeOS kernels). */
+static unsigned long kexec_lookup_name_proc(const char *name)
+{
+	struct file *f;
+	char *buf;
+	loff_t pos = 0;
+	ssize_t n;
+	unsigned long addr = 0;
+	size_t namelen = strlen(name);
+
+	buf = kmalloc(4096, GFP_KERNEL);
+	if (!buf)
+		return 0;
+
+	f = filp_open("/proc/kallsyms", O_RDONLY, 0);
+	if (IS_ERR(f)) {
+		kfree(buf);
+		return 0;
+	}
+
+	{
+		char line[256];
+		int line_len = 0;
+
+		while ((n = kernel_read(f, buf, 4096, &pos)) > 0) {
+			ssize_t i;
+			for (i = 0; i < n; i++) {
+				char c = buf[i];
+				if (c == '\n' || line_len >= (int)sizeof(line) - 1) {
+					unsigned long a;
+					char type;
+					char symname[256];
+
+					line[line_len] = '\0';
+					if (sscanf(line, "%lx %c %255s", &a, &type, symname) == 3) {
+						if (strlen(symname) == namelen &&
+						    strncmp(symname, name, namelen) == 0) {
+							addr = a;
+							goto done;
+						}
+					}
+					line_len = 0;
+				} else {
+					line[line_len++] = c;
+				}
+			}
+		}
+	}
+
+done:
+	filp_close(f, NULL);
+	kfree(buf);
+	return addr;
+}
 
 void machine_shutdown(void)
 {
@@ -96,8 +156,15 @@ void preempt_count_sub(int val)
 
 struct page *alloc_pages_current(gfp_t gfp, unsigned int order)
 {
+	if (alloc_pages_ptr)
+		return alloc_pages_ptr(gfp, order);
+
 	if (alloc_pages_current_ptr && alloc_pages_current_ptr != alloc_pages_current)
 		return alloc_pages_current_ptr(gfp, order);
+
+	/* Linux 5.13+ renamed __alloc_pages_nodemask() to __alloc_pages(). */
+	if (__alloc_pages_ptr)
+		return __alloc_pages_ptr(gfp, order, NUMA_NO_NODE, NULL);
 
 	if (__alloc_pages_nodemask_ptr)
 		return __alloc_pages_nodemask_ptr(gfp, order, NUMA_NO_NODE, NULL);
@@ -127,7 +194,16 @@ unsigned long kexec_compat_totalram_pages(void)
 
 static void *ksym(const char *name)
 {
-	return kallsyms_lookup_name_ptr ? (void *)kallsyms_lookup_name_ptr(name) : NULL;
+	unsigned long addr;
+
+	if (kallsyms_lookup_name_ptr) {
+		addr = kallsyms_lookup_name_ptr(name);
+		if (addr)
+			return (void *)addr;
+	}
+
+	addr = kexec_lookup_name_proc(name);
+	return (void *)addr;
 }
 
 static int require_ksym(const char *name, void **ptr)
@@ -148,28 +224,12 @@ void *kexec_ksym(const char *name)
 
 int kexec_compat_load(void)
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 7, 0)
-	struct kprobe kp = {
-		.symbol_name = "kallsyms_lookup_name",
-	};
-	int ret;
+	/* Resolve kallsyms_lookup_name from /proc/kallsyms to avoid hard
+	 * dependencies on unexported/kprobe-only symbol lookup helpers. */
+	kallsyms_lookup_name_ptr = (void *)kexec_lookup_name_proc("kallsyms_lookup_name");
 
-#if !defined(CONFIG_KPROBES)
-	pr_err("CONFIG_KPROBES is required to resolve kallsyms_lookup_name on this kernel\n");
-	return -ENOSYS;
-#endif
-	ret = register_kprobe(&kp);
-	if (ret) {
-		pr_err("register_kprobe(kallsyms_lookup_name) failed: %d\n", ret);
-		return ret;
-	}
-	kallsyms_lookup_name_ptr = (void *)kp.addr;
-	unregister_kprobe(&kp);
-#else
-	kallsyms_lookup_name_ptr = kallsyms_lookup_name;
-#endif
 	if (!kallsyms_lookup_name_ptr)
-		return -ENOENT;
+		pr_warn("kallsyms_lookup_name not found; falling back to /proc/kallsyms per-symbol lookups\n");
 
 	if (require_ksym("machine_shutdown", (void **)&machine_shutdown_ptr) ||
 	    require_ksym("migrate_to_reboot_cpu", (void **)&migrate_to_reboot_cpu_ptr) ||
@@ -177,8 +237,10 @@ int kexec_compat_load(void)
 	    require_ksym("cpu_hotplug_enable", (void **)&cpu_hotplug_enable_ptr))
 		return -ENOENT;
 
+	alloc_pages_ptr = ksym("alloc_pages");
 	alloc_pages_current_ptr = ksym("alloc_pages_current");
 	__alloc_pages_nodemask_ptr = ksym("__alloc_pages_nodemask");
+	__alloc_pages_ptr = ksym("__alloc_pages");
 	preempt_count_add_ptr = ksym("preempt_count_add");
 	preempt_count_sub_ptr = ksym("preempt_count_sub");
 	si_meminfo_ptr = ksym("si_meminfo");

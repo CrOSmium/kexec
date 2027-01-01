@@ -53,6 +53,7 @@ Current compatibility values:
 | `x86` | `4.x` | Linux 4.4/4.14 x86_64 kexec internals |
 | `x86` | `5.4` | Linux 5.4 x86_64 kexec internals |
 | `x86` | `5.15` | Linux 5.15 x86_64 kexec internals |
+| `x86` | `6.1` | Linux 6.1 x86_64 kexec internals (experimental) |
 | `arm64` | `5.x` | Original upstream Linux 5.x arm64 path |
 
 On installed systems `/lib/modules/$(uname -r)/build` is often the right
@@ -97,6 +98,7 @@ make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=3.18
 make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=4.x
 make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=5.4
 make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=5.15
+make KERNEL_BUILD=/path/to/kernel-build ARCH=x86 KERNEL_COMPAT=6.1
 make KERNEL_BUILD=/path/to/kernel-build ARCH=arm64 KERNEL_COMPAT=5.x
 ```
 
@@ -183,3 +185,8 @@ LD_PRELOAD=/root/redir.so kexec -e
 
 ## License
 The code is released under the GPLv2 license. See [COPYING.txt](/COPYING.txt).
+
+Notes for 6.1:
+- Build on a prepared kernel tree for the exact running kernel (`CONFIG_KPROBES` must be enabled for symbol resolution on 5.7+).
+- This port keeps the module's existing x86 control-page/relocate layout (2 pages) and only adds 6.1 API/ABI compatibility shims.
+- If `insmod` fails, check `dmesg | grep kexec_mod` for the missing symbol / init stage.

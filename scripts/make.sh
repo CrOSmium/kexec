@@ -53,6 +53,8 @@ case "$KERNEL_VER_SHORT" in
   4.*) KERNEL_COMPAT=4.x ;;
   5.4) KERNEL_COMPAT=5.4 ;;
   5.15) KERNEL_COMPAT=5.15 ;;
+  6.1) KERNEL_COMPAT=6.1 ;;
+  6.*) KERNEL_COMPAT=6.1 ;;
   *)
     echo "unsupported KERNEL_VER_SHORT=$KERNEL_VER_SHORT" >&2
     exit 1

@@ -1,6 +1,14 @@
 /* SPDX-License-Identifier: GPL-2.0 */
+#ifndef KEXEC_MOD_KEXEC_H
+#define KEXEC_MOD_KEXEC_H
+/*
+ * Prevent the kernel's linux/kexec.h from being included alongside this
+ * module-local definition set (they conflict when kexec is also enabled in
+ * the target kernel headers).
+ */
 #ifndef LINUX_KEXEC_H
 #define LINUX_KEXEC_H
+#endif
 
 #define IND_DESTINATION_BIT 0
 #define IND_INDIRECTION_BIT 1
@@ -28,7 +36,48 @@
 #include <linux/ioport.h>
 #include <linux/mm.h>
 #include <linux/module.h>
+
+#if defined(__x86_64__) && LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)
+/*
+ * Avoid asm/kexec.h on modern x86_64 kernels: it pulls linux/kexec.h which
+ * conflicts with this module's local definitions. Also upstream uses a larger
+ * KEXEC_CONTROL_PAGE_SIZE than this module's relocate stub expects.
+ */
+#include <asm/pgtable_types.h>
+
+#define KEXEC_SOURCE_MEMORY_LIMIT      (-1UL)
+#define KEXEC_DESTINATION_MEMORY_LIMIT (-1UL)
+#define KEXEC_CONTROL_MEMORY_LIMIT     (-1UL)
+#define KEXEC_CONTROL_PAGE_SIZE        8192
+#define KEXEC_CONTROL_CODE_MAX_SIZE    2048
+#define KEXEC_ARCH                     KEXEC_ARCH_X86_64
+
+#define PA_CONTROL_PAGE 0
+#define VA_CONTROL_PAGE 1
+#define PA_TABLE_PAGE   2
+#define PA_SWAP_PAGE    3
+#define PAGES_NR        4
+
+struct kimage_arch {
+	p4d_t *p4d;
+	pud_t *pud;
+	pmd_t *pmd;
+	pte_t *pte;
+};
+#define ARCH_HAS_KIMAGE_ARCH
+#else
 #include <asm/kexec.h>
+
+/* Preserve the 2-page layout expected by this module's x86 relocate path. */
+#if defined(__x86_64__) && defined(KEXEC_CONTROL_PAGE_SIZE)
+#undef KEXEC_CONTROL_PAGE_SIZE
+#define KEXEC_CONTROL_PAGE_SIZE 8192
+#endif
+
+#ifndef KEXEC_CONTROL_CODE_MAX_SIZE
+#define KEXEC_CONTROL_CODE_MAX_SIZE 2048
+#endif
+#endif
 
 /* Verify architecture specific macros are defined */
 
@@ -176,14 +225,9 @@ static inline void *boot_phys_to_virt(unsigned long entry)
 	return phys_to_virt(boot_phys_to_phys(entry));
 }
 
-#ifndef arch_kexec_post_alloc_pages
-static inline int arch_kexec_post_alloc_pages(void *vaddr, unsigned int pages, gfp_t gfp) { return 0; }
-#endif
-
-#ifndef arch_kexec_pre_free_pages
-static inline void arch_kexec_pre_free_pages(void *vaddr, unsigned int pages) { }
-#endif
+int arch_kexec_post_alloc_pages(void *vaddr, unsigned int pages, gfp_t gfp);
+void arch_kexec_pre_free_pages(void *vaddr, unsigned int pages);
 
 #endif /* !defined(__ASSEBMLY__) */
 
-#endif /* LINUX_KEXEC_H */
+#endif /* KEXEC_MOD_KEXEC_H */

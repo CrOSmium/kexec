@@ -37,6 +37,7 @@
 #include <linux/syscore_ops.h>
 #include <linux/compiler.h>
 #include <linux/hugetlb.h>
+#include <linux/version.h>
 
 #include <asm/page.h>
 #include <asm/sections.h>
@@ -240,8 +241,10 @@ static struct page *kimage_alloc_pages(gfp_t gfp_mask, unsigned int order)
 	       pages->mapping = NULL;
 	       set_page_private(pages, order);
 	       count = 1 << order;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 18, 0)
 	       for (i = 0; i < count; i++)
 		       SetPageReserved(pages + i);
+#endif
 
 	       arch_kexec_post_alloc_pages(page_address(pages), count,
 					   gfp_mask);
@@ -256,15 +259,20 @@ static struct page *kimage_alloc_pages(gfp_t gfp_mask, unsigned int order)
 
 static void kimage_free_pages(struct page *page)
 {
-       unsigned int order, count, i;
+       unsigned int order, count;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 18, 0)
+       unsigned int i;
+#endif
 
        order = page_private(page);
        count = 1 << order;
 
        arch_kexec_pre_free_pages(page_address(page), count);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 18, 0)
        for (i = 0; i < count; i++)
 	       ClearPageReserved(page + i);
+#endif
        __free_pages(page, order);
 }
 
